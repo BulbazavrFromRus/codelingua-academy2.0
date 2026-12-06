@@ -1,0 +1,303 @@
+<?php
+require __DIR__.'/lesson-materials.php';
+pupil_session();
+
+if (empty($_SESSION['admin']) || !is_file(data_dir().'/admin.hash')) {
+    header('Location: admin.php');
+    exit;
+}
+
+$csrf = $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+$error = '';
+$selectedId = (string)($_GET['pupil'] ?? '');
+
+function pupil_field(string $key, int $max = 200): string {
+    $value = trim((string)($_POST[$key] ?? ''));
+    if ($value === '' || strlen($value) > $max) {
+        throw new RuntimeException('Проверьте заполнение полей.');
+    }
+    return $value;
+}
+
+function pupil_form(string $action, string $id = ''): void {
+    global $csrf;
+    foreach (['csrf' => $csrf, 'action' => $action, 'id' => $id] as $key => $value) {
+        echo '<input type="hidden" name="'.pe($key).'" value="'.pe($value).'">';
+    }
+}
+
+function add_pupil_material(string $pupilId, string $action): string {
+    $material = ['id' => bin2hex(random_bytes(16)), 'title' => pupil_field('title')];
+    $file = $_FILES['file'] ?? [];
+    $path = null;
+    $lessonId = (string)($_POST['lesson_id'] ?? '');
+
+    if ($action === 'lesson') {
+        $url = trim((string)($_POST['url'] ?? ''));
+        if ($url !== '') {
+            if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                throw new RuntimeException('Выберите один источник урока: HTML-файл или ссылку.');
+            }
+            if (strlen($url) > 2000 || !filter_var($url, FILTER_VALIDATE_URL)
+                || strtolower((string)parse_url($url, PHP_URL_SCHEME)) !== 'https') {
+                throw new RuntimeException('Введите действующую HTTPS-ссылку.');
+            }
+            $material += ['type' => 'link', 'url' => $url];
+        } else {
+            $material['type'] = 'html';
+        }
+    } else {
+        $material['type'] = (string)($_POST['type'] ?? '');
+        if (!in_array($material['type'], ['photo', 'file'], true)) {
+            throw new RuntimeException('Выберите тип вложения.');
+        }
+        if ($lessonId !== '') {
+            $material['lesson_id'] = $lessonId;
+        }
+    }
+
+    if ($material['type'] !== 'link') {
+        $material += material_upload($file, $material['type']);
+        $path = material_path($material['id']);
+        if (!move_uploaded_file($file['tmp_name'], $path)) {
+            throw new RuntimeException('Не удалось сохранить загруженный файл.');
+        }
+    }
+
+    try {
+        edit_pupils(static function (array &$pupils) use ($pupilId, $material, $lessonId, $action) {
+            if (!isset($pupils[$pupilId])) {
+                throw new RuntimeException('Ученик не найден.');
+            }
+            if ($action === 'attachment' && $lessonId !== '') {
+                $lesson = pupil_material($pupils[$pupilId], $lessonId);
+                if (!$lesson || !is_lesson($lesson)) {
+                    throw new RuntimeException('Урок этого ученика не найден.');
+                }
+            }
+            $pupils[$pupilId]['materials'][] = $material;
+        });
+    } catch (Throwable $exception) {
+        if ($path !== null) {
+            unlink($path);
+        }
+        throw $exception;
+    }
+
+    return $action === 'lesson' ? $material['id'] : $lessonId;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        if (empty($_POST) && !empty($_SERVER['CONTENT_LENGTH'])) {
+            throw new RuntimeException('Запрос превышает лимит загрузки, установленный в PHP.');
+        }
+        if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
+            throw new RuntimeException('Обновите страницу и повторите действие.');
+        }
+
+        $action = (string)($_POST['action'] ?? '');
+        $selectedId = (string)($_POST['id'] ?? '');
+        $lessonAnchor = '';
+        if ($action === 'create') {
+            $login = strtolower(pupil_field('login', 40));
+            if (!preg_match('/^[a-z0-9_.-]{3,40}$/D', $login)) {
+                throw new RuntimeException('Логин: от 3 до 40 латинских букв, цифр, точек, дефисов или подчёркиваний.');
+            }
+            $name = pupil_field('name');
+            $hash = pupil_password();
+            $selectedId = bin2hex(random_bytes(16));
+            edit_pupils(static function (array &$pupils) use ($selectedId, $login, $name, $hash) {
+                foreach ($pupils as $pupil) {
+                    if ($pupil['login'] === $login) {
+                        throw new RuntimeException('Логин занят.');
+                    }
+                }
+                $pupils[$selectedId] = [
+                    'login' => $login, 'name' => $name, 'hash' => $hash,
+                    'version' => bin2hex(random_bytes(16)), 'blocked' => false, 'materials' => []
+                ];
+            });
+        } elseif (in_array($action, ['lesson', 'attachment'], true)) {
+            $lessonAnchor = add_pupil_material($selectedId, $action);
+        } else {
+            edit_pupils(static function (array &$pupils) use ($action, $selectedId, &$lessonAnchor) {
+                if (!isset($pupils[$selectedId])) {
+                    throw new RuntimeException('Ученик не найден.');
+                }
+                $pupil = &$pupils[$selectedId];
+                switch ($action) {
+                    case 'password':
+                        $pupil['hash'] = pupil_password();
+                        $pupil['version'] = bin2hex(random_bytes(16));
+                        break;
+                    case 'toggle':
+                        $pupil['blocked'] = !$pupil['blocked'];
+                        $pupil['version'] = bin2hex(random_bytes(16));
+                        break;
+                    case 'remove':
+                        $id = (string)($_POST['mid'] ?? '');
+                        $material = pupil_material($pupil, $id);
+                        if (!$material) {
+                            throw new RuntimeException('Материал не найден.');
+                        }
+                        $lessonAnchor = $material['lesson_id'] ?? '';
+                        $pupil['materials'] = array_values(array_filter(
+                            $pupil['materials'],
+                            static fn($item) => $item['id'] !== $id && ($item['lesson_id'] ?? '') !== $id
+                        ));
+                        break;
+                    default:
+                        throw new RuntimeException('Неизвестное действие.');
+                }
+            });
+        }
+
+        $_SESSION['pupil_admin_notice'] = 'Изменения сохранены.';
+        $location = 'students-admin.php?pupil='.rawurlencode($selectedId);
+        if ($lessonAnchor !== '') {
+            $location .= '#lesson-'.rawurlencode($lessonAnchor);
+        }
+        header('Location: '.$location, true, 303);
+        exit;
+    } catch (Throwable $exception) {
+        $error = $exception instanceof RuntimeException ? $exception->getMessage() : 'Не удалось сохранить изменения.';
+    }
+}
+
+$notice = $_SESSION['pupil_admin_notice'] ?? '';
+unset($_SESSION['pupil_admin_notice']);
+$pupils = pupils();
+$selected = $pupils[$selectedId] ?? null;
+
+function attachment_form(string $pupilId, string $lessonId = ''): void { ?>
+    <form method="post" enctype="multipart/form-data">
+        <?php pupil_form('attachment', $pupilId); ?>
+        <input type="hidden" name="lesson_id" value="<?=pe($lessonId)?>">
+        <label>Название вложения<input name="title" required maxlength="200"></label>
+        <label>Как показать вложение
+            <select name="type">
+                <option value="file">Файл для скачивания</option>
+                <option value="photo">Фото с предпросмотром</option>
+            </select>
+        </label>
+        <label>Файл до 10 МБ<input type="file" name="file" required></label>
+        <button>Прикрепить</button>
+    </form>
+<?php }
+
+function remove_material_form(string $pupilId, string $id, string $label): void { ?>
+    <form method="post">
+        <?php pupil_form('remove', $pupilId); ?>
+        <input type="hidden" name="mid" value="<?=pe($id)?>">
+        <button class="danger"><?=pe($label)?></button>
+    </form>
+<?php } ?>
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ученики и уроки</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<main>
+    <nav><a href="<?= $selected ? 'students-admin.php' : 'admin.php' ?>">← <?= $selected ? 'Все ученики' : 'Панель преподавателя' ?></a></nav>
+    <h1><?= $selected ? pe($selected['name']) : 'Ученики и уроки' ?></h1>
+    <?php if ($error !== ''): ?><p class="error" role="alert"><?=pe($error)?></p><?php endif; ?>
+    <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>
+
+    <?php if (!$selected): ?>
+        <p>Выберите ученика, чтобы добавить уроки и файлы в его кабинет.</p>
+        <div class="grid">
+            <?php foreach ($pupils as $id => $pupil): ?>
+                <section>
+                    <h2><?=pe($pupil['name'])?></h2>
+                    <p><?=pe($pupil['login'])?> · <?= $pupil['blocked'] ? 'Доступ заблокирован' : 'Доступ открыт' ?></p>
+                    <a href="students-admin.php?pupil=<?=pe(rawurlencode($id))?>">Уроки и материалы →</a>
+                </section>
+            <?php endforeach; ?>
+        </div>
+        <section class="panel">
+            <h2>Новый ученик</h2>
+            <form method="post">
+                <?php pupil_form('create'); ?>
+                <label>Имя<input name="name" required></label>
+                <label>Логин<input name="login" required autocomplete="off"></label>
+                <label>Пароль<input name="password" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></label>
+                <p class="hint">Используйте минимум 12 символов.</p>
+                <button>Создать кабинет</button>
+            </form>
+        </section>
+    <?php else: ?>
+        <p>Логин: <?=pe($selected['login'])?> · <?= $selected['blocked'] ? 'Доступ заблокирован' : 'Доступ открыт' ?></p>
+        <details class="panel settings">
+            <summary>Настройки доступа</summary>
+            <form method="post">
+                <?php pupil_form('toggle', $selectedId); ?>
+                <button><?= $selected['blocked'] ? 'Разблокировать' : 'Заблокировать' ?></button>
+            </form>
+            <form method="post">
+                <?php pupil_form('password', $selectedId); ?>
+                <label>Новый пароль<input type="password" name="password" minlength="12" maxlength="72" required autocomplete="new-password"></label>
+                <button>Сменить пароль</button>
+            </form>
+        </details>
+
+        <section class="panel">
+            <h2>Добавить урок</h2>
+            <form method="post" enctype="multipart/form-data">
+                <?php pupil_form('lesson', $selectedId); ?>
+                <label>Тема урока<input name="title" required maxlength="200"></label>
+                <p class="hint">Загрузите автономный HTML-файл до 10 МБ или вставьте HTTPS-ссылку, например с Netlify.</p>
+                <label>HTML-файл<input type="file" name="file" accept=".html,.htm,text/html"></label>
+                <label>Ссылка на урок<input name="url" type="url" placeholder="https://your-lesson.netlify.app"></label>
+                <button>Добавить урок</button>
+            </form>
+        </section>
+
+        <h2>Назначенные уроки</h2>
+        <?php $lessons = array_filter($selected['materials'], 'is_lesson'); ?>
+        <?php if (!$lessons): ?><p>Уроков пока нет.</p><?php endif; ?>
+        <div class="material-list">
+            <?php foreach (array_reverse($lessons) as $lesson): ?>
+                <section id="lesson-<?=pe($lesson['id'])?>">
+                    <h3><?=pe($lesson['title'])?></h3>
+                    <p class="hint"><?= $lesson['type'] === 'html' ? 'HTML-урок' : 'Урок по ссылке' ?></p>
+                    <?php foreach (lesson_files($selected, $lesson['id']) as $file): ?>
+                        <div class="material-row">
+                            <span><?=pe($file['title'])?></span>
+                            <?php remove_material_form($selectedId, $file['id'], 'Убрать вложение'); ?>
+                        </div>
+                    <?php endforeach; ?>
+                    <details>
+                        <summary>Прикрепить фото или файл к уроку</summary>
+                        <?php attachment_form($selectedId, $lesson['id']); ?>
+                    </details>
+                    <details>
+                        <summary>Снять урок с публикации</summary>
+                        <p class="hint">Урок и его вложения исчезнут из кабинета ученика.</p>
+                        <?php remove_material_form($selectedId, $lesson['id'], 'Убрать урок и вложения'); ?>
+                    </details>
+                </section>
+            <?php endforeach; ?>
+        </div>
+
+        <h2>Общие материалы ученика</h2>
+        <section>
+            <?php foreach (lesson_files($selected) as $file): ?>
+                <div class="material-row">
+                    <span><?=pe($file['title'])?></span>
+                    <?php remove_material_form($selectedId, $file['id'], 'Убрать материал'); ?>
+                </div>
+            <?php endforeach; ?>
+            <details>
+                <summary>Добавить фото или файл вне урока</summary>
+                <?php attachment_form($selectedId); ?>
+            </details>
+        </section>
+    <?php endif; ?>
+</main>
+</body>
+</html>

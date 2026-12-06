@@ -1,0 +1,48 @@
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#17243b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:28px}nav{display:flex;justify-content:space-between;align-items:center}h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.04em;margin-bottom:0}h2{margin-top:36px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}section{background:white;border:1px solid #dce3ee;border-radius:18px;padding:22px;box-shadow:0 8px 24px #17243b09}label{display:block;margin:12px 0}input,textarea{display:block;width:100%;padding:10px;border:1px solid #bac6d8;border-radius:8px;font:inherit}textarea{min-height:110px}button{background:#3758c9;color:white;border:0;border-radius:9px;padding:10px 16px;font:inherit;cursor:pointer}button.danger{background:#fce8e8;color:#9b2424;margin-top:12px}a{color:#3758c9}img{width:100%;border-radius:12px}.error{color:#9b2424}button:focus-visible,a:focus-visible{outline:3px solid #829aff;outline-offset:3px}
+select{display:block;width:100%;padding:10px;border:1px solid #bac6d8;border-radius:8px;font:inherit}.login{max-width:460px;margin:24px auto}section h2{margin-top:0}nav{gap:12px;flex-wrap:wrap}
+
+.panel { margin-block: 22px; }
+.settings { padding: 14px 0; border-bottom: 1px solid #dce3ee; }
+.settings form { margin-top: 12px; }
+.hint { color: #526079; font-size: .92rem; }
+.material-list { display: grid; gap: 14px; }
+.material-list section { scroll-margin-top: 18px; }
+.material-list h3, .file-card h3 { margin-top: 0; overflow-wrap: anywhere; }
+.material-list details + details { margin-top: 10px; }
+.material-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding-block: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #dce3ee;
+    overflow-wrap: anywhere;
+}
+.material-row button.danger { margin-top: 0; }
+summary { width: fit-content; color: #3758c9; cursor: pointer; }
+summary:focus-visible { outline: 3px solid #829aff; outline-offset: 3px; }
+.lesson-viewer { margin-top: 20px; }
+.lesson-viewer iframe {
+    display: block;
+    width: 100%;
+    height: clamp(22rem, 76dvh, 60rem);
+    background: white;
+    border: 1px solid #dce3ee;
+    border-radius: 14px;
+    margin-bottom: 12px;
+}
+.file-card img { max-height: 28rem; object-fit: contain; }
+.action-link {
+    display: inline-block;
+    background: #3758c9;
+    color: white;
+    border-radius: 9px;
+    padding: 10px 16px;
+    text-decoration: none;
+}
+@media (max-width: 580px) {
+    main { padding: 16px; }
+    section { padding: 16px; }
+}

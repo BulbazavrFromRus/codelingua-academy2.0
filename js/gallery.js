@@ -1,0 +1,2 @@
+const gallery=document.getElementById('lessonGallery');
+if(Array.isArray(window.lessonPhotos)&&window.lessonPhotos.length){gallery.replaceChildren();for(const photo of window.lessonPhotos){const f=document.createElement('figure'),i=document.createElement('img'),c=document.createElement('figcaption');i.src='photo.php?id='+encodeURIComponent(photo.id);i.alt=photo.caption||'Фото занятия';i.loading='lazy';c.textContent=photo.caption;f.append(i,c);gallery.append(f);}}

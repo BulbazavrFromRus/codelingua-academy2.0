@@ -1,0 +1,5 @@
+<?php
+// Storage must be outside the public document root. Override with environment variable if needed.
+function data_dir(): string { $d=getenv('CODELINGUA_DATA') ?: dirname(__DIR__).'/codelingua-private'; if(!is_dir($d)&&!mkdir($d,0700,true)) throw new RuntimeException('Storage unavailable'); return $d; }
+function content_data(): array { $f=data_dir().'/content.json'; return is_file($f)?json_decode(file_get_contents($f),true,512,JSON_THROW_ON_ERROR):['reviews'=>json_decode(file_get_contents(__DIR__.'/initial-reviews.json'),true),'photos'=>[]]; }
+function change_content(callable $fn): void { $d=data_dir(); $lock=fopen($d.'/content.lock','c'); if(!$lock||!flock($lock,LOCK_EX)) throw new RuntimeException('Lock unavailable'); try{$v=content_data();$fn($v);$tmp=tempnam($d,'content');if(file_put_contents($tmp,json_encode($v,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR))===false||!rename($tmp,$d.'/content.json'))throw new RuntimeException('Save failed');}finally{flock($lock,LOCK_UN);fclose($lock);} }

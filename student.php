@@ -1,0 +1,220 @@
+<?php
+require __DIR__.'/lesson-materials.php';
+pupil_session();
+
+$csrf = $_SESSION['student_csrf'] ??= bin2hex(random_bytes(32));
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
+        $error = 'Обновите страницу.';
+    } elseif (($_POST['action'] ?? '') === 'logout') {
+        unset($_SESSION['pupil'], $_SESSION['pupil_version']);
+        session_regenerate_id(true);
+        header('Location: student.php', true, 303);
+        exit;
+    } else {
+        $login = strtolower(trim((string)($_POST['login'] ?? '')));
+        $password = (string)($_POST['password'] ?? '');
+        $lock = fopen(data_dir().'/student-login.lock', 'c+');
+        if (!$lock || !flock($lock, LOCK_EX)) {
+            if ($lock) {
+                fclose($lock);
+            }
+            $error = 'Вход временно недоступен. Попробуйте ещё раз.';
+        } else {
+            $last = (int)stream_get_contents($lock);
+            $canAttempt = time() - $last >= 2;
+            if ($canAttempt) {
+                rewind($lock);
+                ftruncate($lock, 0);
+                fwrite($lock, (string)time());
+            }
+            flock($lock, LOCK_UN);
+            fclose($lock);
+
+            if ($canAttempt) {
+                foreach (pupils() as $id => $pupil) {
+                    if ($pupil['login'] === $login && !$pupil['blocked'] && password_verify($password, $pupil['hash'])) {
+                        session_regenerate_id(true);
+                        $_SESSION['pupil'] = $id;
+                        $_SESSION['pupil_version'] = $pupil['version'];
+                        unset($_SESSION['student_csrf']);
+                        header('Location: student.php', true, 303);
+                        exit;
+                    }
+                }
+                $error = 'Неверный логин или пароль.';
+            } else {
+                $error = 'Повторите через несколько секунд.';
+            }
+        }
+    }
+}
+
+$pupil = current_pupil();
+$lessonRequested = isset($_GET['lesson']);
+$lesson = $pupil && $lessonRequested ? pupil_material($pupil, (string)$_GET['lesson']) : null;
+if ($lesson && !is_lesson($lesson)) {
+    $lesson = null;
+}
+if ($pupil && $lessonRequested && !$lesson) {
+    http_response_code(404);
+}
+
+function student_lesson_url(array $lesson): string {
+    return 'student.php?lesson='.rawurlencode($lesson['id']);
+}
+
+function study_illustration(): void { ?>
+    <div class="study-art" aria-hidden="true">
+        <div class="study-orbit"></div>
+        <div class="study-orbit study-orbit--inner"></div>
+        <span class="study-spark study-spark--mint">✦</span>
+        <span class="study-spark study-spark--lavender">✧</span>
+        <div class="study-tile study-tile--english"><span>Aa</span><i></i><i></i></div>
+        <div class="study-tile study-tile--math"><span>∑</span></div>
+        <span class="study-spark study-spark--small">✦</span>
+    </div>
+<?php }
+
+function show_materials(array $materials): void { ?>
+    <div class="grid student-grid">
+        <?php foreach ($materials as $material): ?>
+            <section class="file-card student-card">
+                <h3><?=pe($material['title'])?></h3>
+                <?php if ($material['type'] === 'photo'): ?>
+                    <img loading="lazy" src="<?=pe(material_url($material))?>" alt="<?=pe($material['title'])?>">
+                <?php else: ?>
+                    <a class="student-card-action" href="<?=pe(material_url($material))?>" download>Скачать файл <span aria-hidden="true">↓</span></a>
+                <?php endif; ?>
+            </section>
+        <?php endforeach; ?>
+    </div>
+<?php } ?>
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/student.css">
+</head>
+<body class="student-page">
+<header class="student-header">
+    <nav class="student-shell" aria-label="Навигация по кабинету">
+        <a class="student-brand" href="<?= $pupil ? 'student.php' : 'index.html' ?>">
+            <span class="student-brand-mark" aria-hidden="true">&lt;/&gt;</span> CodeLingua
+        </a>
+        <div class="student-nav-actions">
+            <?php if ($pupil && $lessonRequested): ?>
+                <a class="student-nav-link" href="student.php">← Все уроки</a>
+            <?php elseif (!$pupil): ?>
+                <a class="student-nav-link" href="index.html">← На главную</a>
+            <?php endif; ?>
+            <?php if ($pupil): ?>
+                <form method="post">
+                    <input type="hidden" name="csrf" value="<?=pe($csrf)?>">
+                    <input type="hidden" name="action" value="logout">
+                    <button class="student-logout">Выйти</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </nav>
+</header>
+<main class="student-shell student-main">
+    <?php if (!$pupil): ?>
+        <div class="student-login-layout">
+            <section class="student-hero student-hero--login">
+                <div class="student-hero-copy">
+                    <p class="student-kicker">CodeLingua</p>
+                    <h1>Кабинет ученика</h1>
+                    <p>Ваши уроки и материалы для занятий в одном месте.</p>
+                </div>
+                <?php study_illustration(); ?>
+            </section>
+            <section class="student-card student-login">
+                <h2>Вход в кабинет</h2>
+                <?php if ($error !== ''): ?><p class="error" role="alert"><?=pe($error)?></p><?php endif; ?>
+                <form method="post">
+                    <input type="hidden" name="csrf" value="<?=pe($csrf)?>">
+                    <label>Логин<input name="login" required autocomplete="username"></label>
+                    <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+                    <button class="student-button student-button--primary">Войти</button>
+                </form>
+                <p class="student-muted">Нет доступа? Обратитесь к преподавателю.</p>
+            </section>
+        </div>
+    <?php elseif ($lesson): ?>
+        <section class="student-hero student-hero--compact">
+            <div class="student-hero-copy">
+                <p class="student-kicker">Урок</p>
+                <h1><?=pe($lesson['title'])?></h1>
+                <?php if ($lesson['type'] === 'link'): ?>
+                    <a class="student-button student-button--mint" href="<?=pe($lesson['url'])?>" target="_blank" rel="noopener noreferrer">Открыть в новой вкладке <span aria-hidden="true">↗</span></a>
+                <?php endif; ?>
+            </div>
+            <?php study_illustration(); ?>
+        </section>
+        <?php if ($lesson['type'] === 'html'): ?>
+            <div class="lesson-viewer">
+                <a class="student-button student-button--outline" href="<?=pe(material_url($lesson))?>" target="_blank" rel="noopener noreferrer">Открыть на весь экран <span aria-hidden="true">↗</span></a>
+                <iframe src="<?=pe(material_url($lesson))?>" title="<?=pe($lesson['title'])?>" sandbox="allow-scripts"></iframe>
+            </div>
+        <?php endif; ?>
+        <?php $files = lesson_files($pupil, $lesson['id']); ?>
+        <?php if ($files): ?>
+            <h2 class="student-section-title">Вложения к уроку</h2>
+            <?php show_materials($files); ?>
+        <?php endif; ?>
+    <?php elseif ($lessonRequested): ?>
+        <section class="student-card student-empty">
+            <h1>Урок недоступен</h1>
+            <p class="student-muted">Откройте список уроков, назначенных вам преподавателем.</p>
+            <a class="student-button student-button--primary" href="student.php">К списку уроков</a>
+        </section>
+    <?php else: ?>
+        <?php $lessons = array_reverse(array_filter($pupil['materials'], 'is_lesson')); ?>
+        <section class="student-hero">
+            <div class="student-hero-copy">
+                <p class="student-kicker">Кабинет ученика</p>
+                <h1>Привет, <?=pe($pupil['name'])?>!</h1>
+                <?php if ($lessons): ?>
+                    <p>Последний добавленный урок<br><strong><?=pe($lessons[0]['title'])?></strong></p>
+                    <a class="student-button student-button--mint" href="<?=pe(student_lesson_url($lessons[0]))?>">Открыть урок <span aria-hidden="true">→</span></a>
+                <?php else: ?>
+                    <p>Здесь появятся уроки и материалы от преподавателя.</p>
+                <?php endif; ?>
+            </div>
+            <?php study_illustration(); ?>
+        </section>
+        <div class="student-section-heading">
+            <h2 class="student-section-title">Мои уроки</h2>
+            <?php if ($lessons): ?><span class="student-count">Всего: <?=count($lessons)?></span><?php endif; ?>
+        </div>
+        <?php if ($lessons): ?>
+            <div class="grid student-grid">
+                <?php foreach ($lessons as $item): ?>
+                    <a class="student-card student-lesson-card" href="<?=pe(student_lesson_url($item))?>" aria-label="Открыть урок «<?=pe($item['title'])?>»">
+                        <span class="student-lesson-icon<?= $item['type'] === 'link' ? ' student-lesson-icon--link' : '' ?>" aria-hidden="true"><?= $item['type'] === 'link' ? '↗' : '▤' ?></span>
+                        <h3><?=pe($item['title'])?></h3>
+                        <span class="student-card-action">Открыть урок <span aria-hidden="true">→</span></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <section class="student-card student-empty">
+                <span class="student-lesson-icon" aria-hidden="true">▤</span>
+                <h3>Уроков пока нет</h3>
+                <p class="student-muted">Когда преподаватель назначит урок, его можно будет открыть здесь.</p>
+            </section>
+        <?php endif; ?>
+        <?php $files = lesson_files($pupil); ?>
+        <?php if ($files): ?>
+            <h2 class="student-section-title">Общие материалы</h2>
+            <?php show_materials($files); ?>
+        <?php endif; ?>
+    <?php endif; ?>
+</main>
+</body>
+</html>

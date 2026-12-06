@@ -1,0 +1,2 @@
+<?php
+if(PHP_SAPI!=='cli'){http_response_code(404);exit;}require __DIR__.'/storage.php';$f=data_dir().'/admin.hash';if(is_file($f)){exit("Already configured.\n");}echo "Enter a unique password (at least 12 characters): ";$p=rtrim(fgets(STDIN),"\r\n");if(strlen($p)<12)exit("Too short.\n");$h=fopen($f,'x');if(!$h)exit("Cannot create password file.\n");fwrite($h,password_hash($p,PASSWORD_DEFAULT));fclose($h);chmod($f,0600);echo "Ready.\n";
