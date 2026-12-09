@@ -120,6 +120,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         } elseif (in_array($action, ['lesson', 'attachment'], true)) {
             $lessonAnchor = add_pupil_material($selectedId, $action);
+        } elseif (in_array($action, ['homework_add', 'homework_edit', 'homework_remove'], true)) {
+            $assignmentId = pupil_field('assignment_id', 32);
+            if (!preg_match('/^[a-f0-9]{32}$/D', $assignmentId)) {
+                throw new RuntimeException('Задание не найдено.');
+            }
+            $assignment = null;
+            if ($action !== 'homework_remove') {
+                $date = pupil_field('due_date', 10);
+                $due = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+                if (!$due || $due->format('Y-m-d') !== $date || $date < '0001-01-01') {
+                    throw new RuntimeException('Укажите корректный срок сдачи.');
+                }
+                $assignment = ['due_date' => $date, 'instructions' => pupil_field('instructions', 20000)];
+            }
+            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $assignment, $action) {
+                if (!isset($pupils[$selectedId])) {
+                    throw new RuntimeException('Ученик не найден.');
+                }
+                $homework = &$pupils[$selectedId]['homework'];
+                if ($action !== 'homework_add' && !isset($homework[$assignmentId])) {
+                    throw new RuntimeException('Задание не найдено.');
+                }
+                if ($action === 'homework_remove') {
+                    unset($homework[$assignmentId]);
+                } elseif ($action === 'homework_edit') {
+                    $homework[$assignmentId] = $assignment;
+                } else {
+                    $homework[$assignmentId] ??= $assignment;
+                }
+            });
         } else {
             edit_pupils(static function (array &$pupils) use ($action, $selectedId, &$lessonAnchor) {
                 if (!isset($pupils[$selectedId])) {
@@ -157,6 +187,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $location = 'students-admin.php?pupil='.rawurlencode($selectedId);
         if ($lessonAnchor !== '') {
             $location .= '#lesson-'.rawurlencode($lessonAnchor);
+        } elseif (str_starts_with($action, 'homework_')) {
+            $location .= '#homework';
         }
         header('Location: '.$location, true, 303);
         exit;
@@ -209,13 +241,13 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
     <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>
 
     <?php if (!$selected): ?>
-        <p>Выберите ученика, чтобы добавить уроки и файлы в его кабинет.</p>
+        <p>Выберите ученика, чтобы добавить уроки, домашние задания и файлы в его кабинет.</p>
         <div class="grid">
             <?php foreach ($pupils as $id => $pupil): ?>
                 <section>
                     <h2><?=pe($pupil['name'])?></h2>
                     <p><?=pe($pupil['login'])?> · <?= $pupil['blocked'] ? 'Доступ заблокирован' : 'Доступ открыт' ?></p>
-                    <a href="students-admin.php?pupil=<?=pe(rawurlencode($id))?>">Уроки и материалы →</a>
+                    <a href="students-admin.php?pupil=<?=pe(rawurlencode($id))?>">Открыть кабинет ученика →</a>
                 </section>
             <?php endforeach; ?>
         </div>
@@ -244,6 +276,34 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
                 <button>Сменить пароль</button>
             </form>
         </details>
+
+        <section class="panel" id="homework">
+            <h2>Домашние задания</h2>
+            <form method="post">
+                <?php pupil_form('homework_add', $selectedId); ?>
+                <input type="hidden" name="assignment_id" value="<?=bin2hex(random_bytes(16))?>">
+                <label>Срок сдачи<input type="date" name="due_date" required></label>
+                <label>Что нужно сделать<textarea name="instructions" maxlength="5000" required></textarea></label>
+                <button>Назначить задание</button>
+            </form>
+            <?php foreach (array_reverse($selected['homework'] ?? [], true) as $assignmentId => $assignment): ?>
+                <details>
+                    <summary>Задание до <?=pe(homework_date($assignment))?></summary>
+                    <form method="post">
+                        <?php pupil_form('homework_edit', $selectedId); ?>
+                        <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">
+                        <label>Срок сдачи<input type="date" name="due_date" value="<?=pe($assignment['due_date'])?>" required></label>
+                        <label>Что нужно сделать<textarea name="instructions" maxlength="5000" required><?=pe($assignment['instructions'])?></textarea></label>
+                        <button>Сохранить задание</button>
+                    </form>
+                    <form method="post">
+                        <?php pupil_form('homework_remove', $selectedId); ?>
+                        <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">
+                        <button class="danger">Убрать задание</button>
+                    </form>
+                </details>
+            <?php endforeach; ?>
+        </section>
 
         <section class="panel">
             <h2>Добавить урок</h2>

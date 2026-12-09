@@ -6,3 +6,7 @@ function pupil_session(): void { ini_set('session.use_strict_mode','1');session_
 function pe($s): string {return htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function current_pupil(): ?array {$id=$_SESSION['pupil']??'';$p=pupils()[$id]??null;return $p&&!$p['blocked']&&hash_equals($p['version'],$_SESSION['pupil_version']??'')?$p:null;}
 function pupil_password(): string {$p=(string)($_POST['password']??'');if(strlen($p)<12||strlen($p)>72)throw new RuntimeException('Пароль: от 12 до 72 байт.');return password_hash($p,PASSWORD_DEFAULT);}
+
+function homework_date(array $assignment): string {
+    return (new DateTimeImmutable($assignment['due_date']))->format('d.m.Y');
+}

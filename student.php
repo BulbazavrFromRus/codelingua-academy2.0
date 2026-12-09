@@ -98,7 +98,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css">
+    <link rel="stylesheet" href="css/student.css?v=2">
 </head>
 <body class="student-page">
 <header class="student-header">
@@ -188,6 +188,20 @@ function show_materials(array $materials): void { ?>
             </div>
             <?php study_illustration(); ?>
         </section>
+        <h2 class="student-section-title">Домашние задания</h2>
+        <?php $homework = array_reverse($pupil['homework'] ?? []); ?>
+        <?php if ($homework): ?>
+            <div class="grid student-grid">
+                <?php foreach ($homework as $assignment): ?>
+                    <section class="student-card student-homework">
+                        <h3>Сдать до <time datetime="<?=pe($assignment['due_date'])?>"><?=pe(homework_date($assignment))?></time></h3>
+                        <p><?=pe($assignment['instructions'])?></p>
+                    </section>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <p class="student-muted">Домашних заданий пока нет.</p>
+        <?php endif; ?>
         <div class="student-section-heading">
             <h2 class="student-section-title">Мои уроки</h2>
             <?php if ($lessons): ?><span class="student-count">Всего: <?=count($lessons)?></span><?php endif; ?>

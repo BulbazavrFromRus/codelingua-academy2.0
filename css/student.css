@@ -289,3 +289,9 @@
     .student-button:active { transform: none; }
     .student-lesson-card:hover, .student-lesson-card:active { translate: none; }
 }
+
+.student-homework p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
