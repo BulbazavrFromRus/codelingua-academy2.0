@@ -418,55 +418,6 @@ h2{
 }
 
 /* ---------------------------------------------------------------------
-   Pricing
-   --------------------------------------------------------------------- */
-.price-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; align-items:stretch;}
-@media (max-width:880px){.price-grid{grid-template-columns:1fr; max-width:460px;}}
-.price-card{
-    background:var(--paper-raise);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:32px 28px;
-    display:flex; flex-direction:column; gap:0;
-    position:relative;
-}
-.price-card.reco{
-    background:var(--ink);
-    color:var(--paper);
-    border-color:var(--ink);
-    box-shadow:0 28px 56px -30px rgba(25,22,19,.5);
-}
-.reco-flag{
-    position:absolute; top:-11px; left:28px;
-    font-family:var(--font-mono); font-size:10.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
-    background:var(--accent); color:#fffdf8;
-    padding:4px 12px; border-radius:2px;
-}
-.price-name{font-family:var(--font-mono); font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:18px;}
-.price-card.reco .price-name{color:var(--ink-muted);}
-.price-amount{
-    font-family:var(--font-serif); font-weight:600; font-size:40px; letter-spacing:-0.02em;
-    margin-bottom:22px; line-height:1;
-}
-.price-amount span{font-family:var(--font-mono); font-size:13px; font-weight:400; color:var(--muted); letter-spacing:0;}
-.price-card.reco .price-amount span{color:var(--ink-muted);}
-.price-list{
-    list-style:none; margin:0 0 28px; padding:0;
-    display:flex; flex-direction:column; gap:11px;
-    flex-grow:1;
-    font-size:15px;
-}
-.price-list li{padding-left:22px; position:relative; color:var(--muted);}
-.price-card.reco .price-list li{color:var(--ink-muted);}
-.price-list li::before{
-    content:"→"; position:absolute; left:0; color:var(--accent);
-    font-family:var(--font-mono); font-size:13px;
-}
-.price-card .btn-ghost{border-color:var(--line);}
-.price-card.reco .btn{background:var(--accent); color:#fffdf8; border:none;}
-.price-card.reco .btn:hover{background:#b93c17;}
-
-/* ---------------------------------------------------------------------
    FAQ
    --------------------------------------------------------------------- */
 .faq-grid{display:grid; grid-template-columns:0.9fr 1.1fr; gap:64px; align-items:start;}

@@ -118,20 +118,6 @@ CONFIG.reviews.forEach(r => {
     reviewGrid.appendChild(card);
 });
 
-// ---- pricing ----
-const priceGrid = document.getElementById("priceGrid");
-CONFIG.plans.forEach((p, idx) => {
-    const card = el("div", {class:`price-card${p.reco ? " reco" : ""}`});
-    card.innerHTML = `
-    ${p.reco ? `<span class="reco-flag">выгоднее всего</span>` : ""}
-    <div class="price-name">${esc(p.name)}</div>
-    <div class="price-amount">${esc(p.price)} ₽ <span>/ ${esc(p.unit)}</span></div>
-    <ul class="price-list">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-    <a href="#contact" data-plan="${idx + 1}" aria-label="Выбрать тариф «${esc(p.name)}»" class="btn ${p.reco ? "btn-accent" : "btn-ghost"}">Выбрать</a>
-  `;
-    priceGrid.appendChild(card);
-});
-
 // ---- faq ----
 const faqList = document.getElementById("faqList");
 CONFIG.faq.forEach((f, idx) => {
@@ -180,12 +166,10 @@ document.querySelectorAll("[data-filter]").forEach(control => {
 });
 
 const courseSelect = document.getElementById("f-course");
-const planSelect = document.getElementById("f-plan");
 const levelGroup = document.getElementById("levelGroup");
 const levelSelect = document.getElementById("f-level");
 
 CONFIG.courses.forEach(course => courseSelect.add(new Option(course.title, course.title)));
-CONFIG.plans.forEach(plan => planSelect.add(new Option(plan.name, plan.name)));
 
 function updateLevel() {
     const course = CONFIG.courses[courseSelect.selectedIndex - 1];
@@ -196,11 +180,10 @@ function updateLevel() {
 
 courseSelect.addEventListener("change", updateLevel);
 window.addEventListener("pageshow", updateLevel);
-document.querySelectorAll("[data-course], [data-plan]").forEach(link => {
+document.querySelectorAll("[data-course]").forEach(link => {
     link.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         if (link.dataset.course) courseSelect.selectedIndex = Number(link.dataset.course);
-        if (link.dataset.plan) planSelect.selectedIndex = Number(link.dataset.plan);
         updateLevel();
     });
 });

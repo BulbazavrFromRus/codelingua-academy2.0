@@ -118,6 +118,6 @@
     }, {rootMargin: "0px 0px -24px", threshold: 0});
 
     document.querySelectorAll(
-        ".reveal, .section-head, .course-card, .step, .review-card, .lesson-gallery figure, .price-card"
+        ".reveal, .section-head, .course-card, .step, .review-card, .lesson-gallery figure"
     ).forEach(item => observer.observe(item));
 })();
