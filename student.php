@@ -4,14 +4,34 @@ pupil_session();
 
 $csrf = $_SESSION['student_csrf'] ??= bin2hex(random_bytes(32));
 $error = '';
+$homeworkError = '';
+$homeworkErrorId = '';
+$homeworkDraft = '';
+$notice = $_SESSION['student_homework_notice'] ?? '';
+unset($_SESSION['student_homework_notice']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
+    if (empty($_POST) && !empty($_SERVER['CONTENT_LENGTH']) && current_pupil()) {
+        $error = 'Файл превышает лимит загрузки. Допустимо до 10 МБ.';
+    } elseif (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
         $error = 'Обновите страницу.';
     } elseif (($_POST['action'] ?? '') === 'logout') {
         unset($_SESSION['pupil'], $_SESSION['pupil_version']);
         session_regenerate_id(true);
         header('Location: student.php', true, 303);
         exit;
+    } elseif (($_POST['action'] ?? '') === 'submit_homework') {
+        $homeworkErrorId = (string)($_POST['assignment_id'] ?? '');
+        $homeworkDraft = trim((string)($_POST['answer'] ?? ''));
+        try {
+            submit_homework($homeworkErrorId, (string)($_POST['revision'] ?? ''), $homeworkDraft, $_FILES['photo'] ?? [], isset($_POST['remove_photo']));
+            $_SESSION['student_homework_notice'] = 'Домашняя работа отправлена.';
+            header('Location: student.php#homework-'.$homeworkErrorId, true, 303);
+            exit;
+        } catch (RuntimeException $exception) {
+            $homeworkError = $exception->getMessage();
+        } catch (Throwable $exception) {
+            $homeworkError = 'Ответ не удалось сохранить. Попробуйте ещё раз.';
+        }
     } else {
         $login = strtolower(trim((string)($_POST['login'] ?? '')));
         $password = (string)($_POST['password'] ?? '');
@@ -98,7 +118,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css?v=2">
+    <link rel="stylesheet" href="css/student.css?v=3">
 </head>
 <body class="student-page">
 <header class="student-header">
@@ -189,13 +209,41 @@ function show_materials(array $materials): void { ?>
             <?php study_illustration(); ?>
         </section>
         <h2 class="student-section-title">Домашние задания</h2>
+        <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>
+        <?php if ($error !== ''): ?><p class="error" role="alert"><?=pe($error)?></p><?php endif; ?>
+        <?php if ($homeworkError !== ''): ?><p class="error" role="alert"><?=pe($homeworkError)?></p><?php endif; ?>
         <?php $homework = array_reverse($pupil['homework'] ?? []); ?>
         <?php if ($homework): ?>
             <div class="grid student-grid">
-                <?php foreach ($homework as $assignment): ?>
-                    <section class="student-card student-homework">
+                <?php foreach ($homework as $assignmentId => $assignment): ?>
+                    <?php $submission = $assignment['submission'] ?? null; ?>
+                    <section class="student-card student-homework" id="homework-<?=pe($assignmentId)?>">
                         <h3>Сдать до <time datetime="<?=pe($assignment['due_date'])?>"><?=pe(homework_date($assignment))?></time></h3>
                         <p><?=pe($assignment['instructions'])?></p>
+                        <?php if ($submission): ?>
+                            <p><strong><?=isset($submission['comment']) ? 'Проверено' : 'Отправлено на проверку'?></strong></p>
+                            <?php if ($submission['photo']): ?>
+                                <a href="<?=pe(homework_photo_url($assignmentId, $submission['photo']))?>" target="_blank" rel="noopener">Открыть прикреплённое фото</a>
+                            <?php endif; ?>
+                            <?php if (isset($submission['comment'])): ?>
+                                <div class="homework-feedback">
+                                    <strong>Комментарий преподавателя</strong>
+                                    <p><?=pe($submission['comment'])?></p>
+                                </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                        <form method="post" action="student.php#homework-<?=pe($assignmentId)?>" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf" value="<?=pe($csrf)?>">
+                            <input type="hidden" name="action" value="submit_homework">
+                            <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">
+                            <input type="hidden" name="revision" value="<?=pe($submission['revision'] ?? '')?>">
+                            <label>Твой ответ<textarea name="answer" maxlength="5000" rows="3"><?=pe($homeworkErrorId === $assignmentId ? $homeworkDraft : ($submission['text'] ?? ''))?></textarea></label>
+                            <label>Фото до 10 МБ<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+                            <?php if (!empty($submission['photo'])): ?>
+                                <label><input type="checkbox" name="remove_photo"> Убрать прикреплённое фото</label>
+                            <?php endif; ?>
+                            <button class="student-button student-button--primary"><?=$submission ? 'Отправить обновлённый ответ' : 'Сдать задание'?></button>
+                        </form>
                     </section>
                 <?php endforeach; ?>
             </div>

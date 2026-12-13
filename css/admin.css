@@ -46,3 +46,6 @@ summary:focus-visible { outline: 3px solid #829aff; outline-offset: 3px; }
     main { padding: 16px; }
     section { padding: 16px; }
 }
+
+.homework-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.homework-photo { width: auto; max-width: 100%; max-height: 28rem; object-fit: contain; }

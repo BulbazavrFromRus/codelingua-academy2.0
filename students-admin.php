@@ -120,6 +120,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         } elseif (in_array($action, ['lesson', 'attachment'], true)) {
             $lessonAnchor = add_pupil_material($selectedId, $action);
+        } elseif ($action === 'homework_comment') {
+            $assignmentId = pupil_field('assignment_id', 32);
+            $revision = pupil_field('revision', 32);
+            $comment = pupil_field('comment', 12000);
+            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $revision, $comment) {
+                $submission = $pupils[$selectedId]['homework'][$assignmentId]['submission'] ?? null;
+                if (!$submission || $submission['revision'] !== $revision) {
+                    throw new RuntimeException('Ответ изменился. Обновите страницу перед проверкой.');
+                }
+                $pupils[$selectedId]['homework'][$assignmentId]['submission']['comment'] = $comment;
+            });
         } elseif (in_array($action, ['homework_add', 'homework_edit', 'homework_remove'], true)) {
             $assignmentId = pupil_field('assignment_id', 32);
             if (!preg_match('/^[a-f0-9]{32}$/D', $assignmentId)) {
@@ -134,7 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $assignment = ['due_date' => $date, 'instructions' => pupil_field('instructions', 20000)];
             }
-            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $assignment, $action) {
+            $removedPhoto = null;
+            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $assignment, $action, &$removedPhoto) {
                 if (!isset($pupils[$selectedId])) {
                     throw new RuntimeException('Ученик не найден.');
                 }
@@ -143,13 +155,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('Задание не найдено.');
                 }
                 if ($action === 'homework_remove') {
+                    $removedPhoto = $homework[$assignmentId]['submission']['photo'] ?? null;
                     unset($homework[$assignmentId]);
                 } elseif ($action === 'homework_edit') {
-                    $homework[$assignmentId] = $assignment;
+                    $homework[$assignmentId] = $assignment + $homework[$assignmentId];
                 } else {
                     $homework[$assignmentId] ??= $assignment;
                 }
             });
+            if ($removedPhoto && is_file($path = material_path($removedPhoto['id']))) {
+                unlink($path);
+            }
         } else {
             edit_pupils(static function (array &$pupils) use ($action, $selectedId, &$lessonAnchor) {
                 if (!isset($pupils[$selectedId])) {
@@ -231,7 +247,7 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ученики и уроки</title>
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin.css?v=2">
 </head>
 <body>
 <main>
@@ -287,8 +303,24 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
                 <button>Назначить задание</button>
             </form>
             <?php foreach (array_reverse($selected['homework'] ?? [], true) as $assignmentId => $assignment): ?>
-                <details>
-                    <summary>Задание до <?=pe(homework_date($assignment))?></summary>
+                <?php $submission = $assignment['submission'] ?? null; ?>
+                <details<?= $submission && !isset($submission['comment']) ? ' open' : '' ?>>
+                    <summary>Задание до <?=pe(homework_date($assignment))?> · <?= $submission ? (isset($submission['comment']) ? 'Проверено' : 'Ждёт проверки') : 'Ответа пока нет' ?></summary>
+                    <?php if ($submission): ?>
+                        <h3>Ответ ученика</h3>
+                        <?php if ($submission['text'] !== ''): ?><p class="homework-answer"><?=pe($submission['text'])?></p><?php endif; ?>
+                        <?php if ($submission['photo']): ?>
+                            <?php $photoUrl = homework_photo_url($assignmentId, $submission['photo'], $selectedId); ?>
+                            <a href="<?=pe($photoUrl)?>" target="_blank" rel="noopener"><img class="homework-photo" src="<?=pe($photoUrl)?>" alt="Фото ответа ученика" loading="lazy"></a>
+                        <?php endif; ?>
+                        <form method="post">
+                            <?php pupil_form('homework_comment', $selectedId); ?>
+                            <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">
+                            <input type="hidden" name="revision" value="<?=pe($submission['revision'])?>">
+                            <label>Комментарий ученику<textarea name="comment" maxlength="3000" required><?=pe($submission['comment'] ?? '')?></textarea></label>
+                            <button>Сохранить комментарий</button>
+                        </form>
+                    <?php endif; ?>
                     <form method="post">
                         <?php pupil_form('homework_edit', $selectedId); ?>
                         <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">

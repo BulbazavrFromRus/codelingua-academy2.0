@@ -3,7 +3,19 @@ require __DIR__.'/lesson-materials.php';
 pupil_session();
 
 $pupil = current_pupil();
-$material = $pupil ? pupil_material($pupil, (string)($_GET['id'] ?? '')) : null;
+$materialId = (string)($_GET['id'] ?? '');
+if (isset($_GET['homework'])) {
+    $assignmentId = (string)$_GET['homework'];
+    if (isset($_GET['pupil'])) {
+        $pupil = !empty($_SESSION['admin']) && is_file(data_dir().'/admin.hash')
+            ? (pupils()[(string)$_GET['pupil']] ?? null)
+            : null;
+    }
+    $photo = $pupil['homework'][$assignmentId]['submission']['photo'] ?? null;
+    $material = $photo && $photo['id'] === $materialId ? $photo : null;
+} else {
+    $material = $pupil ? pupil_material($pupil, $materialId) : null;
+}
 session_write_close();
 
 if ($material && isset($material['lesson_id'])) {

@@ -65,3 +65,68 @@ function material_upload(array $file, string $type): array {
 
     return ['filename' => $name, 'mime' => $mime];
 }
+
+function homework_photo_url(string $assignmentId, array $photo, string $pupilId = ''): string {
+    $query = ['homework' => $assignmentId, 'id' => $photo['id']];
+    if ($pupilId !== '') {
+        $query['pupil'] = $pupilId;
+    }
+    return 'material.php?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+}
+
+function submit_homework(string $assignmentId, string $revision, string $text, array $file, bool $removePhoto): void {
+    if (!preg_match('/^[a-f0-9]{32}$/D', $assignmentId)) {
+        throw new RuntimeException('Задание недоступно.');
+    }
+    if (strlen($text) > 20000 || !preg_match('//u', $text)) {
+        throw new RuntimeException('Сократите текст ответа.');
+    }
+
+    $pupilId = $_SESSION['pupil'] ?? '';
+    $version = $_SESSION['pupil_version'] ?? '';
+    $newPhoto = null;
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        $newPhoto = material_upload($file, 'photo') + ['id' => bin2hex(random_bytes(16)), 'type' => 'photo'];
+    }
+    $newPath = $newPhoto ? material_path($newPhoto['id']) : null;
+    $oldPhoto = null;
+    try {
+        edit_pupils(static function (array &$pupils) use ($pupilId, $version, $assignmentId, $revision, $text, $file, $removePhoto, $newPhoto, $newPath, &$oldPhoto) {
+            $pupil = $pupils[$pupilId] ?? null;
+            if (!$pupil || $pupil['blocked'] || !hash_equals($pupil['version'], $version)
+                || !isset($pupil['homework'][$assignmentId])) {
+                throw new RuntimeException('Задание недоступно.');
+            }
+            $previous = $pupil['homework'][$assignmentId]['submission'] ?? null;
+            if (($previous['revision'] ?? '') !== $revision) {
+                throw new RuntimeException('Ответ уже изменился. Обновите страницу и попробуйте снова.');
+            }
+            $photo = $newPhoto ?? ($removePhoto ? null : ($previous['photo'] ?? null));
+            if ($text === '' && !$photo) {
+                throw new RuntimeException('Напишите ответ или прикрепите фото.');
+            }
+            if ($previous && $text === $previous['text'] && $photo === ($previous['photo'] ?? null)) {
+                return;
+            }
+            if ($newPath && !move_uploaded_file($file['tmp_name'], $newPath)) {
+                throw new RuntimeException('Фото не удалось сохранить. Попробуйте ещё раз.');
+            }
+            if ($newPhoto || $removePhoto) {
+                $oldPhoto = $previous['photo'] ?? null;
+            }
+            $pupils[$pupilId]['homework'][$assignmentId]['submission'] = [
+                'text' => $text,
+                'photo' => $photo,
+                'revision' => bin2hex(random_bytes(16)),
+            ];
+        });
+    } catch (Throwable $exception) {
+        if ($newPath && is_file($newPath)) {
+            unlink($newPath);
+        }
+        throw $exception;
+    }
+    if ($oldPhoto && is_file($path = material_path($oldPhoto['id']))) {
+        unlink($path);
+    }
+}

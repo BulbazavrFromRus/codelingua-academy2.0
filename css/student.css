@@ -295,3 +295,13 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.student-homework form { margin-top: 1rem; }
+.student-homework input[type="checkbox"] { display: inline; width: auto; }
+.student-homework .homework-feedback {
+    margin-top: .75rem;
+    padding: .8rem;
+    border-radius: .6rem;
+    background: #eaf5ee;
+    color: #234537;
+}
