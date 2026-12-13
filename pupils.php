@@ -10,3 +10,14 @@ function pupil_password(): string {$p=(string)($_POST['password']??'');if(strlen
 function homework_date(array $assignment): string {
     return (new DateTimeImmutable($assignment['due_date']))->format('d.m.Y');
 }
+
+function pending_homework(array $pupils): Generator {
+    foreach ($pupils as $pupilId => $pupil) {
+        foreach ($pupil['homework'] ?? [] as $assignmentId => $assignment) {
+            $submission = $assignment['submission'] ?? null;
+            if ($submission && !isset($submission['comment'])) {
+                yield [$pupilId, $pupil['name'], $assignmentId, $assignment];
+            }
+        }
+    }
+}

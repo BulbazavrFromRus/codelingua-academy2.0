@@ -9,6 +9,7 @@ if (empty($_SESSION['admin']) || !is_file(data_dir().'/admin.hash')) {
 
 $csrf = $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $error = '';
+$reviewQueue = ($_GET['review'] ?? '') === '1';
 $selectedId = (string)($_GET['pupil'] ?? '');
 
 function pupil_field(string $key, int $max = 200): string {
@@ -124,10 +125,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $assignmentId = pupil_field('assignment_id', 32);
             $revision = pupil_field('revision', 32);
             $comment = pupil_field('comment', 12000);
-            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $revision, $comment) {
+            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $revision, $comment, $reviewQueue) {
                 $submission = $pupils[$selectedId]['homework'][$assignmentId]['submission'] ?? null;
                 if (!$submission || $submission['revision'] !== $revision) {
                     throw new RuntimeException('Ответ изменился. Обновите страницу перед проверкой.');
+                }
+                if ($reviewQueue && isset($submission['comment'])) {
+                    throw new RuntimeException('Эта работа уже проверена.');
                 }
                 $pupils[$selectedId]['homework'][$assignmentId]['submission']['comment'] = $comment;
             });
@@ -201,7 +205,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $_SESSION['pupil_admin_notice'] = 'Изменения сохранены.';
         $location = 'students-admin.php?pupil='.rawurlencode($selectedId);
-        if ($lessonAnchor !== '') {
+        if ($reviewQueue && $action === 'homework_comment') {
+            $location = 'students-admin.php?review=1';
+        } elseif ($lessonAnchor !== '') {
             $location .= '#lesson-'.rawurlencode($lessonAnchor);
         } elseif (str_starts_with($action, 'homework_')) {
             $location .= '#homework';
@@ -217,6 +223,25 @@ $notice = $_SESSION['pupil_admin_notice'] ?? '';
 unset($_SESSION['pupil_admin_notice']);
 $pupils = pupils();
 $selected = $pupils[$selectedId] ?? null;
+$pending = $reviewQueue ? iterator_to_array(pending_homework($pupils), false) : [];
+$title = $reviewQueue ? 'На проверку' : ($selected['name'] ?? 'Ученики и уроки');
+
+
+function homework_review_form(string $pupilId, string $assignmentId, array $submission): void { ?>
+    <h3>Ответ ученика</h3>
+    <?php if ($submission['text'] !== ''): ?><p class="homework-answer"><?=pe($submission['text'])?></p><?php endif; ?>
+    <?php if ($submission['photo']): ?>
+        <?php $photoUrl = homework_photo_url($assignmentId, $submission['photo'], $pupilId); ?>
+        <a href="<?=pe($photoUrl)?>" target="_blank" rel="noopener"><img class="homework-photo" src="<?=pe($photoUrl)?>" alt="Фото ответа ученика" loading="lazy"></a>
+    <?php endif; ?>
+    <form method="post">
+        <?php pupil_form('homework_comment', $pupilId); ?>
+        <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">
+        <input type="hidden" name="revision" value="<?=pe($submission['revision'])?>">
+        <label>Комментарий ученику<textarea name="comment" maxlength="3000" required><?=pe($submission['comment'] ?? '')?></textarea></label>
+        <button>Сохранить комментарий</button>
+    </form>
+<?php }
 
 function attachment_form(string $pupilId, string $lessonId = ''): void { ?>
     <form method="post" enctype="multipart/form-data">
@@ -246,17 +271,40 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ученики и уроки</title>
-    <link rel="stylesheet" href="css/admin.css?v=2">
+    <title><?=pe($title)?></title>
+    <link rel="stylesheet" href="css/admin.css?v=3">
 </head>
 <body>
 <main>
-    <nav><a href="<?= $selected ? 'students-admin.php' : 'admin.php' ?>">← <?= $selected ? 'Все ученики' : 'Панель преподавателя' ?></a></nav>
-    <h1><?= $selected ? pe($selected['name']) : 'Ученики и уроки' ?></h1>
+    <nav class="teacher-actions">
+        <a href="admin.php">← Панель преподавателя</a>
+        <a href="students-admin.php">Все ученики</a>
+        <?php if (!$reviewQueue): ?><a href="students-admin.php?review=1">На проверку</a><?php endif; ?>
+    </nav>
+    <h1><?=pe($title)?></h1>
     <?php if ($error !== ''): ?><p class="error" role="alert"><?=pe($error)?></p><?php endif; ?>
     <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>
 
-    <?php if (!$selected): ?>
+    <?php if ($reviewQueue): ?>
+        <?php if (!$pending): ?>
+            <p>Нет домашних работ, ожидающих проверки.</p>
+        <?php else: ?>
+            <p>Ожидают проверки: <?=count($pending)?></p>
+            <div class="homework-queue">
+                <?php foreach ($pending as [$pupilId, $pupilName, $assignmentId, $assignment]): ?>
+                    <section>
+                        <h2><?=pe($pupilName)?></h2>
+                        <p>Срок сдачи: <?=pe(homework_date($assignment))?></p>
+                        <details>
+                            <summary>Условие задания</summary>
+                            <p class="homework-answer"><?=pe($assignment['instructions'])?></p>
+                        </details>
+                        <?php homework_review_form($pupilId, $assignmentId, $assignment['submission']); ?>
+                    </section>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    <?php elseif (!$selected): ?>
         <p>Выберите ученика, чтобы добавить уроки, домашние задания и файлы в его кабинет.</p>
         <div class="grid">
             <?php foreach ($pupils as $id => $pupil): ?>
@@ -307,19 +355,7 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
                 <details<?= $submission && !isset($submission['comment']) ? ' open' : '' ?>>
                     <summary>Задание до <?=pe(homework_date($assignment))?> · <?= $submission ? (isset($submission['comment']) ? 'Проверено' : 'Ждёт проверки') : 'Ответа пока нет' ?></summary>
                     <?php if ($submission): ?>
-                        <h3>Ответ ученика</h3>
-                        <?php if ($submission['text'] !== ''): ?><p class="homework-answer"><?=pe($submission['text'])?></p><?php endif; ?>
-                        <?php if ($submission['photo']): ?>
-                            <?php $photoUrl = homework_photo_url($assignmentId, $submission['photo'], $selectedId); ?>
-                            <a href="<?=pe($photoUrl)?>" target="_blank" rel="noopener"><img class="homework-photo" src="<?=pe($photoUrl)?>" alt="Фото ответа ученика" loading="lazy"></a>
-                        <?php endif; ?>
-                        <form method="post">
-                            <?php pupil_form('homework_comment', $selectedId); ?>
-                            <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">
-                            <input type="hidden" name="revision" value="<?=pe($submission['revision'])?>">
-                            <label>Комментарий ученику<textarea name="comment" maxlength="3000" required><?=pe($submission['comment'] ?? '')?></textarea></label>
-                            <button>Сохранить комментарий</button>
-                        </form>
+                        <?php homework_review_form($selectedId, $assignmentId, $submission); ?>
                     <?php endif; ?>
                     <form method="post">
                         <?php pupil_form('homework_edit', $selectedId); ?>
