@@ -118,7 +118,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css?v=4">
+    <link rel="stylesheet" href="css/student.css?v=5">
 </head>
 <body class="student-page">
 <header class="student-header">
@@ -199,10 +199,14 @@ function show_materials(array $materials): void { ?>
             <div class="student-hero-copy">
                 <p class="student-kicker">Кабинет ученика</p>
                 <h1>Привет, <?=pe($pupil['name'])?>!</h1>
+                <?php $meetingUrl = $pupil['meeting_url'] ?? ''; ?>
+                <?php if ($meetingUrl !== ''): ?>
+                    <a class="student-button student-button--mint" href="<?=pe($meetingUrl)?>" target="_blank" rel="noopener noreferrer">Подключиться к уроку <span aria-hidden="true">↗</span></a>
+                <?php endif; ?>
                 <?php if ($lessons): ?>
                     <p>Последний добавленный урок<br><strong><?=pe($lessons[0]['title'])?></strong></p>
-                    <a class="student-button student-button--mint" href="<?=pe(student_lesson_url($lessons[0]))?>">Открыть урок <span aria-hidden="true">→</span></a>
-                <?php else: ?>
+                    <a class="student-button <?= $meetingUrl !== '' ? 'student-button--meeting-secondary' : 'student-button--mint' ?>" href="<?=pe(student_lesson_url($lessons[0]))?>">Открыть урок <span aria-hidden="true">→</span></a>
+                <?php elseif ($meetingUrl === ''): ?>
                     <p>Здесь появятся уроки и материалы от преподавателя.</p>
                 <?php endif; ?>
             </div>

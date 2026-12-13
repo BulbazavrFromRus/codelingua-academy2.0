@@ -122,6 +122,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         } elseif (in_array($action, ['lesson', 'attachment'], true)) {
             $lessonAnchor = add_pupil_material($selectedId, $action);
+        } elseif ($action === 'meeting_url') {
+            $meetingUrl = trim((string)($_POST['meeting_url'] ?? ''));
+            if ($meetingUrl !== '') {
+                $parts = parse_url($meetingUrl);
+                if (strlen($meetingUrl) > 2000 || !filter_var($meetingUrl, FILTER_VALIDATE_URL)
+                    || strtolower($parts['scheme'] ?? '') !== 'https'
+                    || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+                    throw new RuntimeException('Вставьте полную ссылку, начинающуюся с https://.');
+                }
+            }
+            edit_pupils(static function (array &$pupils) use ($selectedId, $meetingUrl) {
+                if (!isset($pupils[$selectedId])) {
+                    throw new RuntimeException('Ученик не найден.');
+                }
+                if ($meetingUrl === '') {
+                    unset($pupils[$selectedId]['meeting_url']);
+                } else {
+                    $pupils[$selectedId]['meeting_url'] = $meetingUrl;
+                }
+            });
         } elseif ($action === 'homework_review') {
             $assignmentId = pupil_field('assignment_id', 32);
             $revision = pupil_field('revision', 32);
@@ -237,7 +257,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? ($decision === 'accepted' ? 'Работа принята.' : 'Работа возвращена на доработку.')
             : 'Изменения сохранены.';
         $location = 'students-admin.php?pupil='.rawurlencode($selectedId);
-        if ($reviewQueue && $action === 'homework_review') {
+        if ($action === 'meeting_url') {
+            $_SESSION['pupil_admin_notice'] = $meetingUrl === '' ? 'Ссылка на онлайн-урок убрана.' : 'Ссылка на онлайн-урок сохранена.';
+            $location .= '#meeting';
+        } elseif ($reviewQueue && $action === 'homework_review') {
             $location = 'students-admin.php?review=1';
         } elseif ($lessonAnchor !== '') {
             $location .= '#lesson-'.rawurlencode($lessonAnchor);
@@ -405,6 +428,19 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         </section>
     <?php else: ?>
         <p>Логин: <?=pe($selected['login'])?> · <?= $selected['blocked'] ? 'Доступ заблокирован' : 'Доступ открыт' ?></p>
+        <section class="panel" id="meeting">
+            <h2>Подключение к онлайн-уроку</h2>
+            <form method="post">
+                <?php pupil_form('meeting_url', $selectedId); ?>
+                <label>Ссылка для подключения
+                    <input type="url" name="meeting_url" inputmode="url" maxlength="2000"
+                           placeholder="https://meet.google.com/…" value="<?=pe($selected['meeting_url'] ?? '')?>">
+                </label>
+                <p class="hint">Ссылка появится вверху кабинета этого ученика. Чтобы убрать её, очистите поле и сохраните.</p>
+                <button>Сохранить ссылку</button>
+            </form>
+        </section>
+
         <details class="panel settings">
             <summary>Настройки доступа</summary>
             <form method="post">

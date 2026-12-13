@@ -318,3 +318,9 @@
     margin-top: .65rem;
     padding: .65rem .8rem;
 }
+
+.student-button--meeting-secondary {
+    border-color: #b7c8f2;
+    color: #eef4ff;
+}
+.student-button--meeting-secondary:hover { background: #ffffff20; }
