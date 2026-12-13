@@ -98,6 +98,10 @@ function submit_homework(string $assignmentId, string $revision, string $text, a
                 throw new RuntimeException('Задание недоступно.');
             }
             $previous = $pupil['homework'][$assignmentId]['submission'] ?? null;
+            $status = homework_status($previous);
+            if ($status === 'accepted') {
+                throw new RuntimeException('Работа уже принята. Пересдача откроется, если преподаватель вернёт её на доработку.');
+            }
             if (($previous['revision'] ?? '') !== $revision) {
                 throw new RuntimeException('Ответ уже изменился. Обновите страницу и попробуйте снова.');
             }
@@ -106,6 +110,9 @@ function submit_homework(string $assignmentId, string $revision, string $text, a
                 throw new RuntimeException('Напишите ответ или прикрепите фото.');
             }
             if ($previous && $text === $previous['text'] && $photo === ($previous['photo'] ?? null)) {
+                if ($status === 'returned') {
+                    throw new RuntimeException('Исправьте текст или прикрепите новое фото, чтобы пересдать работу.');
+                }
                 return;
             }
             if ($newPath && !move_uploaded_file($file['tmp_name'], $newPath)) {
@@ -118,6 +125,7 @@ function submit_homework(string $assignmentId, string $revision, string $text, a
                 'text' => $text,
                 'photo' => $photo,
                 'revision' => bin2hex(random_bytes(16)),
+                'status' => 'pending',
             ];
         });
     } catch (Throwable $exception) {

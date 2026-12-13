@@ -216,12 +216,15 @@ function show_materials(array $materials): void { ?>
         <?php if ($homework): ?>
             <div class="grid student-grid">
                 <?php foreach ($homework as $assignmentId => $assignment): ?>
-                    <?php $submission = $assignment['submission'] ?? null; ?>
+                    <?php $submission = $assignment['submission'] ?? null; $status = homework_status($submission); ?>
                     <section class="student-card student-homework" id="homework-<?=pe($assignmentId)?>">
                         <h3>Сдать до <time datetime="<?=pe($assignment['due_date'])?>"><?=pe(homework_date($assignment))?></time></h3>
                         <p><?=pe($assignment['instructions'])?></p>
+                        <p><strong>Статус: <?=pe(homework_status_label($status))?></strong></p>
                         <?php if ($submission): ?>
-                            <p><strong><?=isset($submission['comment']) ? 'Проверено' : 'Отправлено на проверку'?></strong></p>
+                            <?php if ($status === 'accepted' && $submission['text'] !== ''): ?>
+                                <p><?=pe($submission['text'])?></p>
+                            <?php endif; ?>
                             <?php if ($submission['photo']): ?>
                                 <a href="<?=pe(homework_photo_url($assignmentId, $submission['photo']))?>" target="_blank" rel="noopener">Открыть прикреплённое фото</a>
                             <?php endif; ?>
@@ -232,6 +235,8 @@ function show_materials(array $materials): void { ?>
                                 </div>
                             <?php endif; ?>
                         <?php endif; ?>
+                        <?php if ($status !== 'accepted'): ?>
+                        <?php if ($status === 'returned'): ?><p>Исправь ответ по комментарию и отправь его снова.</p><?php endif; ?>
                         <form method="post" action="student.php#homework-<?=pe($assignmentId)?>" enctype="multipart/form-data">
                             <input type="hidden" name="csrf" value="<?=pe($csrf)?>">
                             <input type="hidden" name="action" value="submit_homework">
@@ -242,8 +247,9 @@ function show_materials(array $materials): void { ?>
                             <?php if (!empty($submission['photo'])): ?>
                                 <label><input type="checkbox" name="remove_photo"> Убрать прикреплённое фото</label>
                             <?php endif; ?>
-                            <button class="student-button student-button--primary"><?=$submission ? 'Отправить обновлённый ответ' : 'Сдать задание'?></button>
+                            <button class="student-button student-button--primary"><?= $status === 'returned' ? 'Пересдать задание' : ($submission ? 'Отправить обновлённый ответ' : 'Сдать задание') ?></button>
                         </form>
+                        <?php endif; ?>
                     </section>
                 <?php endforeach; ?>
             </div>

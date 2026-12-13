@@ -11,11 +11,28 @@ function homework_date(array $assignment): string {
     return (new DateTimeImmutable($assignment['due_date']))->format('d.m.Y');
 }
 
+function homework_status(?array $submission): string {
+    if (!$submission) {
+        return 'unsubmitted';
+    }
+    return $submission['status'] ?? (isset($submission['comment']) ? 'reviewed' : 'pending');
+}
+
+function homework_status_label(string $status): string {
+    return match ($status) {
+        'pending' => 'На проверке',
+        'accepted' => 'Принято',
+        'returned' => 'На доработку',
+        'reviewed' => 'Проверено',
+        default => 'Ответа пока нет',
+    };
+}
+
 function pending_homework(array $pupils): Generator {
     foreach ($pupils as $pupilId => $pupil) {
         foreach ($pupil['homework'] ?? [] as $assignmentId => $assignment) {
             $submission = $assignment['submission'] ?? null;
-            if ($submission && !isset($submission['comment'])) {
+            if (homework_status($submission) === 'pending') {
                 yield [$pupilId, $pupil['name'], $assignmentId, $assignment];
             }
         }

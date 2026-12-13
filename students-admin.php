@@ -121,19 +121,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         } elseif (in_array($action, ['lesson', 'attachment'], true)) {
             $lessonAnchor = add_pupil_material($selectedId, $action);
-        } elseif ($action === 'homework_comment') {
+        } elseif ($action === 'homework_review') {
             $assignmentId = pupil_field('assignment_id', 32);
             $revision = pupil_field('revision', 32);
-            $comment = pupil_field('comment', 12000);
-            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $revision, $comment, $reviewQueue) {
+            $decision = $_POST['decision'] ?? '';
+            $comment = trim((string)($_POST['comment'] ?? ''));
+            if (!in_array($decision, ['accepted', 'returned'], true)) {
+                throw new RuntimeException('Выберите решение по работе.');
+            }
+            if ($decision === 'returned' && $comment === '') {
+                throw new RuntimeException('Напишите, что ученику нужно исправить.');
+            }
+            if (strlen($comment) > 12000 || !preg_match('//u', $comment)) {
+                throw new RuntimeException('Сократите комментарий.');
+            }
+            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $revision, $decision, $comment, $reviewQueue) {
                 $submission = $pupils[$selectedId]['homework'][$assignmentId]['submission'] ?? null;
-                if (!$submission || $submission['revision'] !== $revision) {
-                    throw new RuntimeException('Ответ изменился. Обновите страницу перед проверкой.');
+                if (!$submission || $submission['revision'] !== $revision
+                    || ($reviewQueue && homework_status($submission) !== 'pending')) {
+                    throw new RuntimeException('Работа или её статус изменились. Обновите страницу перед проверкой.');
                 }
-                if ($reviewQueue && isset($submission['comment'])) {
-                    throw new RuntimeException('Эта работа уже проверена.');
+                $submission['status'] = $decision;
+                $submission['revision'] = bin2hex(random_bytes(16));
+                if ($comment === '') {
+                    unset($submission['comment']);
+                } else {
+                    $submission['comment'] = $comment;
                 }
-                $pupils[$selectedId]['homework'][$assignmentId]['submission']['comment'] = $comment;
+                $pupils[$selectedId]['homework'][$assignmentId]['submission'] = $submission;
             });
         } elseif (in_array($action, ['homework_add', 'homework_edit', 'homework_remove'], true)) {
             $assignmentId = pupil_field('assignment_id', 32);
@@ -203,9 +218,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         }
 
-        $_SESSION['pupil_admin_notice'] = 'Изменения сохранены.';
+        $_SESSION['pupil_admin_notice'] = $action === 'homework_review'
+            ? ($decision === 'accepted' ? 'Работа принята.' : 'Работа возвращена на доработку.')
+            : 'Изменения сохранены.';
         $location = 'students-admin.php?pupil='.rawurlencode($selectedId);
-        if ($reviewQueue && $action === 'homework_comment') {
+        if ($reviewQueue && $action === 'homework_review') {
             $location = 'students-admin.php?review=1';
         } elseif ($lessonAnchor !== '') {
             $location .= '#lesson-'.rawurlencode($lessonAnchor);
@@ -235,11 +252,15 @@ function homework_review_form(string $pupilId, string $assignmentId, array $subm
         <a href="<?=pe($photoUrl)?>" target="_blank" rel="noopener"><img class="homework-photo" src="<?=pe($photoUrl)?>" alt="Фото ответа ученика" loading="lazy"></a>
     <?php endif; ?>
     <form method="post">
-        <?php pupil_form('homework_comment', $pupilId); ?>
+        <?php pupil_form('homework_review', $pupilId); ?>
         <input type="hidden" name="assignment_id" value="<?=pe($assignmentId)?>">
         <input type="hidden" name="revision" value="<?=pe($submission['revision'])?>">
-        <label>Комментарий ученику<textarea name="comment" maxlength="3000" required><?=pe($submission['comment'] ?? '')?></textarea></label>
-        <button>Сохранить комментарий</button>
+        <label>Комментарий ученику<textarea name="comment" maxlength="3000" aria-describedby="review-hint-<?=pe($assignmentId)?>"><?=pe($submission['comment'] ?? '')?></textarea></label>
+        <p class="hint" id="review-hint-<?=pe($assignmentId)?>">При возврате напишите, что нужно исправить.</p>
+        <div class="teacher-actions">
+            <button type="submit" name="decision" value="accepted">Принять работу</button>
+            <button type="submit" class="danger" name="decision" value="returned">Вернуть на доработку</button>
+        </div>
     </form>
 <?php }
 
@@ -352,8 +373,9 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
             </form>
             <?php foreach (array_reverse($selected['homework'] ?? [], true) as $assignmentId => $assignment): ?>
                 <?php $submission = $assignment['submission'] ?? null; ?>
-                <details<?= $submission && !isset($submission['comment']) ? ' open' : '' ?>>
-                    <summary>Задание до <?=pe(homework_date($assignment))?> · <?= $submission ? (isset($submission['comment']) ? 'Проверено' : 'Ждёт проверки') : 'Ответа пока нет' ?></summary>
+                <?php $status = homework_status($submission); ?>
+                <details<?= $status === 'pending' ? ' open' : '' ?>>
+                    <summary>Задание до <?=pe(homework_date($assignment))?> · <?=pe(homework_status_label($status))?></summary>
                     <?php if ($submission): ?>
                         <?php homework_review_form($selectedId, $assignmentId, $submission); ?>
                     <?php endif; ?>
