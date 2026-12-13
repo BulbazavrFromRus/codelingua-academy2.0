@@ -38,3 +38,52 @@ function pending_homework(array $pupils): Generator {
         }
     }
 }
+
+function homework_history_entry(string $assignmentId, array $assignment, ?int $reviewedAt = null): ?array {
+    $submission = $assignment['submission'] ?? null;
+    $status = homework_status($submission);
+    if (!in_array($status, ['accepted', 'returned', 'reviewed'], true)) {
+        return null;
+    }
+    return [
+        'assignment_id' => $assignmentId,
+        'due_date' => $assignment['due_date'],
+        'instructions' => $assignment['instructions'],
+        'status' => $status,
+        'comment' => $submission['comment'] ?? '',
+        'reviewed_at' => $reviewedAt,
+    ];
+}
+
+function remember_homework_review(array &$pupil, string $assignmentId, ?int $reviewedAt = null): void {
+    $assignment = $pupil['homework'][$assignmentId];
+    $entry = homework_history_entry($assignmentId, $assignment, $reviewedAt);
+    if ($entry !== null) {
+        $revision = $assignment['submission']['revision'];
+        $pupil['homework_review_history'][$revision] ??= $entry;
+    }
+}
+
+function homework_review_history(array $pupils, string $filter): array {
+    $rows = [];
+    foreach ($pupils as $id => $pupil) {
+        $entries = $pupil['homework_review_history'] ?? [];
+        foreach ($pupil['homework'] ?? [] as $assignmentId => $assignment) {
+            $entry = homework_history_entry($assignmentId, $assignment);
+            if ($entry !== null) {
+                $entries[$assignment['submission']['revision']] ??= $entry;
+            }
+        }
+        foreach (array_reverse($entries) as $entry) {
+            if ($filter === '' || $entry['status'] === $filter) {
+                $rows[] = $entry + [
+                    'pupil_id' => $id,
+                    'pupil_name' => $pupil['name'],
+                    'assignment_exists' => isset($pupil['homework'][$entry['assignment_id']]),
+                ];
+            }
+        }
+    }
+    usort($rows, static fn(array $a, array $b) => ($b['reviewed_at'] ?? 0) <=> ($a['reviewed_at'] ?? 0));
+    return $rows;
+}

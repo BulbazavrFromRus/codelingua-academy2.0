@@ -9,7 +9,8 @@ if (empty($_SESSION['admin']) || !is_file(data_dir().'/admin.hash')) {
 
 $csrf = $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $error = '';
-$reviewQueue = ($_GET['review'] ?? '') === '1';
+$reviewHistory = ($_GET['history'] ?? '') === '1';
+$reviewQueue = !$reviewHistory && ($_GET['review'] ?? '') === '1';
 $selectedId = (string)($_GET['pupil'] ?? '');
 
 function pupil_field(string $key, int $max = 200): string {
@@ -141,6 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     || ($reviewQueue && homework_status($submission) !== 'pending')) {
                     throw new RuntimeException('Работа или её статус изменились. Обновите страницу перед проверкой.');
                 }
+                remember_homework_review($pupils[$selectedId], $assignmentId);
                 $submission['status'] = $decision;
                 $submission['revision'] = bin2hex(random_bytes(16));
                 if ($comment === '') {
@@ -149,6 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $submission['comment'] = $comment;
                 }
                 $pupils[$selectedId]['homework'][$assignmentId]['submission'] = $submission;
+                remember_homework_review($pupils[$selectedId], $assignmentId, time());
             });
         } elseif (in_array($action, ['homework_add', 'homework_edit', 'homework_remove'], true)) {
             $assignmentId = pupil_field('assignment_id', 32);
@@ -172,6 +175,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $homework = &$pupils[$selectedId]['homework'];
                 if ($action !== 'homework_add' && !isset($homework[$assignmentId])) {
                     throw new RuntimeException('Задание не найдено.');
+                }
+                if ($action !== 'homework_add') {
+                    remember_homework_review($pupils[$selectedId], $assignmentId);
                 }
                 if ($action === 'homework_remove') {
                     $removedPhoto = $homework[$assignmentId]['submission']['photo'] ?? null;
@@ -241,7 +247,13 @@ unset($_SESSION['pupil_admin_notice']);
 $pupils = pupils();
 $selected = $pupils[$selectedId] ?? null;
 $pending = $reviewQueue ? iterator_to_array(pending_homework($pupils), false) : [];
-$title = $reviewQueue ? 'На проверку' : ($selected['name'] ?? 'Ученики и уроки');
+$historyFilters = ['' => 'Все решения', 'accepted' => 'Принятые', 'returned' => 'На доработку', 'reviewed' => 'Проверено ранее'];
+$historyFilter = (string)($_GET['status'] ?? '');
+if (!isset($historyFilters[$historyFilter])) {
+    $historyFilter = '';
+}
+$history = $reviewHistory ? homework_review_history($pupils, $historyFilter) : [];
+$title = $reviewHistory ? 'История домашних работ' : ($reviewQueue ? 'На проверку' : ($selected['name'] ?? 'Ученики и уроки'));
 
 
 function homework_review_form(string $pupilId, string $assignmentId, array $submission): void { ?>
@@ -293,7 +305,7 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?=pe($title)?></title>
-    <link rel="stylesheet" href="css/admin.css?v=3">
+    <link rel="stylesheet" href="css/admin.css?v=4">
 </head>
 <body>
 <main>
@@ -301,12 +313,47 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         <a href="admin.php">← Панель преподавателя</a>
         <a href="students-admin.php">Все ученики</a>
         <?php if (!$reviewQueue): ?><a href="students-admin.php?review=1">На проверку</a><?php endif; ?>
+        <?php if (!$reviewHistory): ?><a href="students-admin.php?history=1">История домашних работ</a><?php endif; ?>
     </nav>
     <h1><?=pe($title)?></h1>
     <?php if ($error !== ''): ?><p class="error" role="alert"><?=pe($error)?></p><?php endif; ?>
     <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>
 
-    <?php if ($reviewQueue): ?>
+    <?php if ($reviewHistory): ?>
+        <nav class="teacher-actions homework-filters" aria-label="Фильтр истории">
+            <?php foreach ($historyFilters as $status => $label): ?>
+                <a href="students-admin.php?history=1<?= $status !== '' ? '&amp;status='.pe($status) : '' ?>"<?= $status === $historyFilter ? ' aria-current="page"' : '' ?>><?=pe($label)?></a>
+            <?php endforeach; ?>
+        </nav>
+        <?php if (!$history): ?>
+            <p>В этом разделе пока нет решений по домашним работам.</p>
+        <?php else: ?>
+            <div class="homework-queue homework-history">
+                <?php foreach ($history as $entry): ?>
+                    <section>
+                        <div class="teacher-actions history-heading">
+                            <h2><?=pe($entry['pupil_name'])?></h2>
+                            <strong class="history-status history-<?=pe($entry['status'])?>"><?=pe(homework_status_label($entry['status']))?></strong>
+                        </div>
+                        <p>Срок сдачи: <?=pe(homework_date($entry))?></p>
+                        <?php if ($entry['reviewed_at'] !== null): ?>
+                            <?php $reviewedAt = (new DateTimeImmutable('@'.$entry['reviewed_at']))->setTimezone(new DateTimeZone('Asia/Omsk')); ?>
+                            <p>Дата проверки: <time datetime="<?=pe($reviewedAt->format(DATE_ATOM))?>"><?=pe($reviewedAt->format('d.m.Y H:i'))?></time> (Омск)</p>
+                        <?php endif; ?>
+                        <details>
+                            <summary>Условие задания</summary>
+                            <p class="homework-answer"><?=pe($entry['instructions'])?></p>
+                        </details>
+                        <h3>Комментарий</h3>
+                        <p class="homework-answer"><?= $entry['comment'] === '' ? 'Без комментария' : pe($entry['comment']) ?></p>
+                        <?php if ($entry['assignment_exists']): ?>
+                            <a href="students-admin.php?pupil=<?=pe(rawurlencode($entry['pupil_id']))?>#homework">К заданиям ученика →</a>
+                        <?php endif; ?>
+                    </section>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    <?php elseif ($reviewQueue): ?>
         <?php if (!$pending): ?>
             <p>Нет домашних работ, ожидающих проверки.</p>
         <?php else: ?>

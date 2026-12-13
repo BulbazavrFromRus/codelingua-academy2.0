@@ -53,3 +53,11 @@ summary:focus-visible { outline: 3px solid #829aff; outline-offset: 3px; }
 .teacher-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .75rem 1.25rem; }
 .homework-queue { display: grid; gap: 1rem; }
 .homework-queue h2 { margin-top: 0; }
+
+.homework-filters { margin: 1rem 0; }
+.homework-filters a { padding: .35rem .7rem; border: 1px solid #bac6d8; border-radius: .5rem; }
+.homework-filters [aria-current="page"] { background: #e5ecff; color: #233879; font-weight: 700; }
+.history-heading { align-items: baseline; }
+.history-status { padding: .25rem .55rem; background: #eaf0fb; border-radius: .4rem; }
+.history-accepted { background: #e1f3ea; color: #225740; }
+.history-returned { background: #fff0da; color: #77430c; }

@@ -121,6 +121,7 @@ function submit_homework(string $assignmentId, string $revision, string $text, a
             if ($newPhoto || $removePhoto) {
                 $oldPhoto = $previous['photo'] ?? null;
             }
+            remember_homework_review($pupils[$pupilId], $assignmentId);
             $pupils[$pupilId]['homework'][$assignmentId]['submission'] = [
                 'text' => $text,
                 'photo' => $photo,
