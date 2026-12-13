@@ -167,8 +167,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $assignment = ['due_date' => $date, 'instructions' => pupil_field('instructions', 20000)];
             }
-            $removedPhoto = null;
-            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $assignment, $action, &$removedPhoto) {
+            $removedPhotoIds = [];
+            edit_pupils(static function (array &$pupils) use ($selectedId, $assignmentId, $assignment, $action, &$removedPhotoIds) {
                 if (!isset($pupils[$selectedId])) {
                     throw new RuntimeException('Ученик не найден.');
                 }
@@ -180,7 +180,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     remember_homework_review($pupils[$selectedId], $assignmentId);
                 }
                 if ($action === 'homework_remove') {
-                    $removedPhoto = $homework[$assignmentId]['submission']['photo'] ?? null;
+                    $assignmentToRemove = $homework[$assignmentId];
+                    $submissions = array_values($assignmentToRemove['attempts'] ?? []);
+                    $submissions[] = $assignmentToRemove['submission'] ?? null;
+                    foreach ($submissions as $submission) {
+                        if (isset($submission['photo']['id'])) {
+                            $removedPhotoIds[$submission['photo']['id']] = true;
+                        }
+                    }
                     unset($homework[$assignmentId]);
                 } elseif ($action === 'homework_edit') {
                     $homework[$assignmentId] = $assignment + $homework[$assignmentId];
@@ -188,8 +195,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $homework[$assignmentId] ??= $assignment;
                 }
             });
-            if ($removedPhoto && is_file($path = material_path($removedPhoto['id']))) {
-                unlink($path);
+            foreach (array_keys($removedPhotoIds) as $photoId) {
+                if (is_file($path = material_path($photoId))) {
+                    unlink($path);
+                }
             }
         } else {
             edit_pupils(static function (array &$pupils) use ($action, $selectedId, &$lessonAnchor) {

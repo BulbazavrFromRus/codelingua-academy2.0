@@ -305,3 +305,16 @@
     background: #eaf5ee;
     color: #234537;
 }
+
+.student-homework .homework-attempts {
+    border-top: 1px solid #dce5ef;
+    margin-top: 1rem;
+    padding-top: .75rem;
+}
+.homework-attempts summary { cursor: pointer; font-weight: 720; }
+.homework-attempt {
+    border: 1px solid #dce5ef;
+    border-radius: .65rem;
+    margin-top: .65rem;
+    padding: .65rem .8rem;
+}

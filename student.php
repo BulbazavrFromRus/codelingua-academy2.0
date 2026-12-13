@@ -118,7 +118,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css?v=3">
+    <link rel="stylesheet" href="css/student.css?v=4">
 </head>
 <body class="student-page">
 <header class="student-header">
@@ -212,11 +212,25 @@ function show_materials(array $materials): void { ?>
         <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>
         <?php if ($error !== ''): ?><p class="error" role="alert"><?=pe($error)?></p><?php endif; ?>
         <?php if ($homeworkError !== ''): ?><p class="error" role="alert"><?=pe($homeworkError)?></p><?php endif; ?>
-        <?php $homework = array_reverse($pupil['homework'] ?? []); ?>
+        <?php
+        $homework = array_reverse($pupil['homework'] ?? []);
+        $reviewsByAssignment = [];
+        foreach ($pupil['homework_review_history'] ?? [] as $revision => $review) {
+            $reviewsByAssignment[$review['assignment_id']][$revision] = $review;
+        }
+        ?>
         <?php if ($homework): ?>
             <div class="grid student-grid">
                 <?php foreach ($homework as $assignmentId => $assignment): ?>
-                    <?php $submission = $assignment['submission'] ?? null; $status = homework_status($submission); ?>
+                    <?php
+                    $submission = $assignment['submission'] ?? null;
+                    $status = homework_status($submission);
+                    $attempts = array_reverse($assignment['attempts'] ?? [], true);
+                    $reviews = array_reverse($reviewsByAssignment[$assignmentId] ?? [], true);
+                    // Each archived answer already contains its latest review.
+                    $otherReviews = array_diff_key($reviews, $attempts);
+                    unset($otherReviews[$submission['revision'] ?? '']);
+                    ?>
                     <section class="student-card student-homework" id="homework-<?=pe($assignmentId)?>">
                         <h3>Сдать до <time datetime="<?=pe($assignment['due_date'])?>"><?=pe(homework_date($assignment))?></time></h3>
                         <p><?=pe($assignment['instructions'])?></p>
@@ -249,6 +263,36 @@ function show_materials(array $materials): void { ?>
                             <?php endif; ?>
                             <button class="student-button student-button--primary"><?= $status === 'returned' ? 'Пересдать задание' : ($submission ? 'Отправить обновлённый ответ' : 'Сдать задание') ?></button>
                         </form>
+                        <?php endif; ?>
+                        <?php if ($attempts || $otherReviews): ?>
+                            <details class="homework-attempts">
+                                <summary>История попыток</summary>
+                                <?php foreach ($attempts as $revision => $attempt): ?>
+                                    <div class="homework-attempt">
+                                        <p><strong>Предыдущий ответ · <?=pe(homework_status_label(homework_status($attempt)))?></strong></p>
+                                        <?php if (isset($attempt['submitted_at'])): ?>
+                                            <?php $sent = (new DateTimeImmutable('@'.$attempt['submitted_at']))->setTimezone(new DateTimeZone('Asia/Omsk')); ?>
+                                            <p class="student-muted">Отправлен <time datetime="<?=pe($sent->format(DATE_ATOM))?>"><?=pe($sent->format('d.m.Y H:i'))?></time> (Омск)</p>
+                                        <?php endif; ?>
+                                        <?php if ($attempt['text'] !== ''): ?><p><?=pe($attempt['text'])?></p><?php endif; ?>
+                                        <?php if ($attempt['photo']): ?>
+                                            <a href="<?=pe(homework_photo_url($assignmentId, $attempt['photo'], '', $revision))?>" target="_blank" rel="noopener">Открыть фото предыдущего ответа</a>
+                                        <?php endif; ?>
+                                        <?php if (isset($attempt['comment'])): ?>
+                                            <div class="homework-feedback">
+                                                <strong>Комментарий преподавателя</strong>
+                                                <p><?=pe($attempt['comment'])?></p>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                                <?php foreach ($otherReviews as $review): ?>
+                                    <div class="homework-attempt">
+                                        <p><strong>Предыдущее решение · <?=pe(homework_status_label($review['status']))?></strong></p>
+                                        <?php if ($review['comment'] !== ''): ?><p><?=pe($review['comment'])?></p><?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            </details>
                         <?php endif; ?>
                     </section>
                 <?php endforeach; ?>

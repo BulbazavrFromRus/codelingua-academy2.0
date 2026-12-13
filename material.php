@@ -11,7 +11,10 @@ if (isset($_GET['homework'])) {
             ? (pupils()[(string)$_GET['pupil']] ?? null)
             : null;
     }
-    $photo = $pupil['homework'][$assignmentId]['submission']['photo'] ?? null;
+    $assignment = $pupil['homework'][$assignmentId] ?? [];
+    $photo = isset($_GET['attempt'])
+        ? ($assignment['attempts'][(string)$_GET['attempt']]['photo'] ?? null)
+        : ($assignment['submission']['photo'] ?? null);
     $material = $photo && $photo['id'] === $materialId ? $photo : null;
 } else {
     $material = $pupil ? pupil_material($pupil, $materialId) : null;

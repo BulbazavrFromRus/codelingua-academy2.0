@@ -66,8 +66,11 @@ function material_upload(array $file, string $type): array {
     return ['filename' => $name, 'mime' => $mime];
 }
 
-function homework_photo_url(string $assignmentId, array $photo, string $pupilId = ''): string {
+function homework_photo_url(string $assignmentId, array $photo, string $pupilId = '', string $attempt = ''): string {
     $query = ['homework' => $assignmentId, 'id' => $photo['id']];
+    if ($attempt !== '') {
+        $query['attempt'] = $attempt;
+    }
     if ($pupilId !== '') {
         $query['pupil'] = $pupilId;
     }
@@ -89,9 +92,8 @@ function submit_homework(string $assignmentId, string $revision, string $text, a
         $newPhoto = material_upload($file, 'photo') + ['id' => bin2hex(random_bytes(16)), 'type' => 'photo'];
     }
     $newPath = $newPhoto ? material_path($newPhoto['id']) : null;
-    $oldPhoto = null;
     try {
-        edit_pupils(static function (array &$pupils) use ($pupilId, $version, $assignmentId, $revision, $text, $file, $removePhoto, $newPhoto, $newPath, &$oldPhoto) {
+        edit_pupils(static function (array &$pupils) use ($pupilId, $version, $assignmentId, $revision, $text, $file, $removePhoto, $newPhoto, $newPath) {
             $pupil = $pupils[$pupilId] ?? null;
             if (!$pupil || $pupil['blocked'] || !hash_equals($pupil['version'], $version)
                 || !isset($pupil['homework'][$assignmentId])) {
@@ -118,15 +120,17 @@ function submit_homework(string $assignmentId, string $revision, string $text, a
             if ($newPath && !move_uploaded_file($file['tmp_name'], $newPath)) {
                 throw new RuntimeException('Фото не удалось сохранить. Попробуйте ещё раз.');
             }
-            if ($newPhoto || $removePhoto) {
-                $oldPhoto = $previous['photo'] ?? null;
+            $assignment = &$pupils[$pupilId]['homework'][$assignmentId];
+            if ($previous) {
+                remember_homework_review($pupils[$pupilId], $assignmentId);
+                $assignment['attempts'][$previous['revision']] = $previous;
             }
-            remember_homework_review($pupils[$pupilId], $assignmentId);
-            $pupils[$pupilId]['homework'][$assignmentId]['submission'] = [
+            $assignment['submission'] = [
                 'text' => $text,
                 'photo' => $photo,
                 'revision' => bin2hex(random_bytes(16)),
                 'status' => 'pending',
+                'submitted_at' => time(),
             ];
         });
     } catch (Throwable $exception) {
@@ -134,8 +138,5 @@ function submit_homework(string $assignmentId, string $revision, string $text, a
             unlink($newPath);
         }
         throw $exception;
-    }
-    if ($oldPhoto && is_file($path = material_path($oldPhoto['id']))) {
-        unlink($path);
     }
 }
