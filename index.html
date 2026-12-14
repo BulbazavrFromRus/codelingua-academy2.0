@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/refresh.css">
+    <link rel="stylesheet" href="css/quiz.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">К основному содержанию</a>
@@ -60,6 +61,7 @@
                     <a href="#contact" class="btn btn-primary">Пробное занятие — бесплатно</a>
                     <a href="junior-interview.html" class="btn btn-accent free-cta">Перейти к бесплатному материалу</a>
                     <a href="#courses" class="btn btn-ghost">Смотреть курсы</a>
+                    <a href="#quiz" class="btn btn-ghost" id="quiz-entry" hidden>Попробовать мини-игру ↓</a>
                 </div>
                 <a href="#wheel" class="hero-wheel-link">
                     <span class="hero-wheel-spark" aria-hidden="true">&#10038;</span>
@@ -92,6 +94,71 @@
     <div class="ticker" aria-hidden="true">
         <div class="ticker-track" id="tickerTrack"></div>
     </div>
+
+    <section id="quiz" class="quiz-section section-line" aria-labelledby="quiz-title" hidden>
+        <div class="wrap quiz-layout">
+            <div class="quiz-intro">
+                <h2 id="quiz-title" tabindex="-1">Мини-игра CodeLingua</h2>
+                <p>Выбери математику или английский. Можно играть без регистрации и таймера.</p>
+            </div>
+            <div class="quiz-card">
+                <div id="quiz-menu" class="quiz-menu">
+                    <form id="quiz-math" class="quiz-mode quiz-mode--math">
+                        <span class="quiz-symbol" aria-hidden="true">× ÷</span>
+                        <h3>Математика</h3>
+                        <p>Пять задач по твоему классу с объяснениями.</p>
+                        <label for="quiz-grade">Твой класс</label>
+                        <select id="quiz-grade" required>
+                            <option value="">Выбери класс</option>
+                            <option value="1">1 класс</option>
+                            <option value="2">2 класс</option>
+                            <option value="3">3 класс</option>
+                            <option value="4">4 класс</option>
+                            <option value="5">5 класс</option>
+                            <option value="6">6 класс</option>
+                            <option value="7">7 класс</option>
+                            <option value="8">8 класс</option>
+                            <option value="9">9 класс</option>
+                            <option value="10">10 класс</option>
+                            <option value="11">11 класс</option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">Начать игру</button>
+                    </form>
+                    <div class="quiz-mode quiz-mode--english">
+                        <span class="quiz-symbol" aria-hidden="true" lang="en">Aa</span>
+                        <h3>Английский</h3>
+                        <p>Узнай примерный уровень по заданиям на чтение, слова и грамматику. Сложность растёт по ходу теста.</p>
+                        <button class="btn btn-accent" id="quiz-english" type="button">Проверить английский</button>
+                    </div>
+                </div>
+                <div id="quiz-game" hidden>
+                    <div class="quiz-game-top">
+                        <p id="quiz-progress"></p>
+                        <button type="button" class="quiz-text-button" data-quiz-menu>К выбору игры</button>
+                    </div>
+                    <progress id="quiz-track" aria-label="Прогресс"></progress>
+                    <h3 id="quiz-question" tabindex="-1"></h3>
+                    <div class="quiz-options" id="quiz-options" role="group" aria-labelledby="quiz-question"></div>
+                    <div class="quiz-response">
+                        <p class="quiz-feedback" id="quiz-feedback" role="status"></p>
+                        <button class="btn btn-primary" id="quiz-next" type="button" hidden>Дальше →</button>
+                    </div>
+                </div>
+                <div id="quiz-result" hidden>
+                    <h3 id="quiz-result-title" tabindex="-1"></h3>
+                    <p id="quiz-result-detail"></p>
+                    <details id="quiz-review" hidden>
+                        <summary>Разобрать ошибки</summary>
+                        <ul id="quiz-review-list"></ul>
+                    </details>
+                    <div class="quiz-result-actions">
+                        <a class="btn btn-primary" href="#contact">Записаться на урок →</a>
+                        <button class="btn btn-ghost" type="button" data-quiz-menu>Сыграть ещё</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- ===================================================================
          ABOUT
@@ -264,5 +331,7 @@
 <script src="js/gallery.js"></script>
 <script src="js/wheel.js"></script>
 <script src="js/page-motion.js"></script>
+<script src="js/quiz-questions.js?v=1" defer></script>
+<script src="js/quiz.js?v=1" defer></script>
 </body>
 </html>
