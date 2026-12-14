@@ -10,42 +10,79 @@
     const action = byId("tap-action");
     const progress = byId("tap-progress");
     const counter = byId("tap-counter");
+    const streakLabel = byId("tap-streak");
     const done = byId("tap-done");
     const doneTitle = byId("tap-done-title");
     const doneText = byId("tap-done-text");
     const more = byId("tap-more");
     const announcement = byId("tap-announcement");
     const storageKey = "codelingua-daily-cards-v1";
+    const streakKey = "codelingua-card-streak-v1";
+    const dayForms = { one: "день", few: "дня", many: "дней", other: "дня" };
+    const pluralRules = new Intl.PluralRules("ru");
     const dailyCount = 6;
     const deckSize = 48;
     let state;
+    let streak = { day: null, count: 0 };
 
     function localDay() {
         const now = new Date();
         return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
     }
 
-    function startDay(day) {
-        state = { day, index: 0, revealed: false, extra: false };
+    function readStorage(key) {
         try {
-            const saved = JSON.parse(localStorage.getItem(storageKey));
-            if (saved?.day === day && Number.isInteger(saved.index) && saved.index >= 0
-                && saved.index <= deckSize && (saved.index <= dailyCount || saved.extra === true)) {
-                state.index = saved.index;
-                state.revealed = saved.revealed === true;
-                state.extra = saved.extra === true && saved.index >= dailyCount;
-            }
+            return JSON.parse(localStorage.getItem(key));
         } catch {
-            // The cards still work for this visit if storage is unavailable.
+            return null;
         }
     }
 
-    function save() {
+    function writeStorage(key, value) {
         try {
-            localStorage.setItem(storageKey, JSON.stringify(state));
+            localStorage.setItem(key, JSON.stringify(value));
         } catch {
             // Progress stays in memory if this browser disables storage.
         }
+    }
+
+    function startDay(day) {
+        state = { day, index: 0, revealed: false, extra: false };
+        const saved = readStorage(storageKey);
+        if (!saved || !Number.isInteger(saved.day) || !Number.isInteger(saved.index)
+            || saved.index < 0 || saved.index > deckSize || (saved.index > dailyCount && saved.extra !== true)) return;
+
+        if ((saved.day === day || saved.day === day - 1) && viewedCount(saved) === dailyCount) {
+            completeDay(saved.day);
+        }
+        if (saved.day === day) {
+            state.index = saved.index;
+            state.revealed = saved.revealed === true;
+            state.extra = saved.extra === true && saved.index >= dailyCount;
+        }
+    }
+
+    function viewedCount(progressState) {
+        return Math.min(dailyCount, progressState.index + Number(progressState.revealed === true));
+    }
+
+    function readStreak() {
+        const saved = readStorage(streakKey);
+        if (saved && Number.isInteger(saved.day) && Number.isSafeInteger(saved.count) && saved.count > 0) {
+            streak = saved;
+        }
+    }
+
+    function completeDay(day) {
+        readStreak();
+        if (streak.day !== null && day <= streak.day) return;
+        streak = { day, count: streak.day === day - 1 ? streak.count + 1 : 1 };
+        writeStorage(streakKey, streak);
+    }
+
+    function streakText() {
+        if (streak.day !== state.day && streak.day !== state.day - 1) return "";
+        return `${streak.count} ${dayForms[pluralRules.select(streak.count)]} подряд`;
     }
 
     function currentCard() {
@@ -59,15 +96,20 @@
         const dailyComplete = state.index === dailyCount && !state.extra;
         const deckComplete = state.index === deckSize;
         const complete = dailyComplete || deckComplete;
-        const reviewed = Math.min(dailyCount, state.index + Number(state.revealed));
+        const reviewed = viewedCount(state);
+        const series = streakText();
         progress.value = reviewed;
         counter.textContent = `${reviewed} / ${dailyCount}`;
+        streakLabel.textContent = series;
+        streakLabel.hidden = !series || complete;
         card.hidden = complete;
         done.hidden = !complete;
 
         if (complete) {
             doneTitle.textContent = dailyComplete ? "Карточки дня просмотрены!" : "Все карточки просмотрены!";
-            doneText.textContent = "Загляни завтра за новой подборкой.";
+            doneText.textContent = series
+                ? `Твоя серия — ${series}. Загляни завтра, чтобы продолжить.`
+                : "Загляни завтра за новой подборкой.";
             more.hidden = deckComplete;
             return;
         }
@@ -92,6 +134,7 @@
     function refreshDay() {
         const day = localDay();
         if (state.day === day) return false;
+        readStreak();
         startDay(day);
         render();
         return true;
@@ -104,22 +147,25 @@
             state.revealed = false;
         } else {
             state.revealed = true;
+            if (state.index === dailyCount - 1) completeDay(state.day);
         }
-        save();
+        writeStorage(storageKey, state);
         render();
         if (card.hidden) {
             announcement.textContent = "";
             doneTitle.focus();
         } else {
             announcement.lang = prompt.lang;
-            announcement.textContent = prompt.textContent;
+            announcement.textContent = state.index === dailyCount - 1 && state.revealed && streakText()
+                ? `${prompt.textContent}. Твоя серия — ${streakText()}.`
+                : prompt.textContent;
         }
     });
 
     more.addEventListener("click", () => {
         if (!refreshDay()) {
             state.extra = true;
-            save();
+            writeStorage(storageKey, state);
             render();
         }
         card.focus();
@@ -130,6 +176,13 @@
         if (!document.hidden) refreshDay();
     });
 
+    window.addEventListener("storage", event => {
+        if (event.key !== streakKey) return;
+        readStreak();
+        render();
+    });
+
+    readStreak();
     startDay(localDay());
     render();
     byId("tap-fallback").hidden = true;
