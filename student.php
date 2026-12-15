@@ -118,7 +118,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css?v=5">
+    <link rel="stylesheet" href="css/student.css?v=6">
 </head>
 <body class="student-page">
 <header class="student-header">
@@ -210,7 +210,41 @@ function show_materials(array $materials): void { ?>
                     <p>Здесь появятся уроки и материалы от преподавателя.</p>
                 <?php endif; ?>
             </div>
-            <?php study_illustration(); ?>
+            <?php
+            $progress = $pupil['learning_progress'] ?? [];
+            $masteredCount = count($progress['mastered'] ?? []);
+            $toReview = $progress['review'] ?? [];
+            $summary = $progress['summary'] ?? '';
+            ?>
+            <div class="student-progress">
+                <h2>Твой прогресс</h2>
+                <?php if ($summary !== '' || $masteredCount || $toReview): ?>
+                    <?php if ($masteredCount || $toReview): ?>
+                        <div class="student-progress-total">
+                            <span class="student-progress-label">Слова и фразы</span>
+                            <strong><?= $masteredCount ?></strong> освоено
+                            <?php if (!empty($progress['gain'])): ?>
+                                <span class="student-progress-gain">+<?= (int)$progress['gain'] ?> за последнее обновление</span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($summary !== ''): ?>
+                        <p><?=pe($summary)?></p>
+                    <?php endif; ?>
+                    <?php if ($toReview): ?>
+                        <details>
+                            <summary>На повторении · <?=count($toReview)?></summary>
+                            <ul lang="en">
+                                <?php foreach ($toReview as $phrase): ?>
+                                    <li><?=pe($phrase)?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p>Здесь появятся твои результаты после занятия.</p>
+                <?php endif; ?>
+            </div>
         </section>
         <h2 class="student-section-title">Домашние задания</h2>
         <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>

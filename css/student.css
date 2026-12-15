@@ -324,3 +324,21 @@
     color: #eef4ff;
 }
 .student-button--meeting-secondary:hover { background: #ffffff20; }
+
+.student-progress {
+    min-width: 0;
+    padding: clamp(14px, 3vw, 23px);
+    border: 1px solid #b5c5fc65;
+    border-radius: 18px;
+    background: #14264a85;
+    overflow-wrap: anywhere;
+}
+.student-progress h2 { margin: 0; color: var(--student-mint); font-size: 1.05rem; }
+.student-progress-total { margin-top: 6px; color: white; }
+.student-progress-label { display: block; color: #e1e9ff; font-size: .85rem; }
+.student-progress-total strong { font-size: 1.85rem; line-height: 1.15; }
+.student-progress-gain { display: block; color: var(--student-mint); font-size: .85rem; }
+.student-progress p { margin: 7px 0 0; }
+.student-progress details { margin-top: 9px; color: #e1e9ff; }
+.student-progress summary { color: #e1e9ff; cursor: pointer; font-weight: 650; }
+.student-progress ul { max-height: 10rem; overflow: auto; margin: 7px 0 0; padding-inline-start: 1.3em; }

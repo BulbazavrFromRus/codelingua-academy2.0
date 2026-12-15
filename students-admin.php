@@ -28,6 +28,30 @@ function pupil_form(string $action, string $id = ''): void {
     }
 }
 
+function progress_phrases(string $field): array {
+    $text = $_POST[$field] ?? '';
+    if (!is_string($text) || strlen($text) > 40000 || !preg_match('//u', $text)) {
+        throw new RuntimeException('Список фраз слишком длинный или содержит некорректный текст.');
+    }
+
+    $phrases = [];
+    foreach (preg_split('/\R/u', $text) as $line) {
+        $phrase = trim(preg_replace('/\h+/u', ' ', $line));
+        if ($phrase === '') {
+            continue;
+        }
+        if (strlen($phrase) > 160) {
+            throw new RuntimeException('Запишите каждое слово или короткую фразу на отдельной строке.');
+        }
+        $key = strtolower(str_replace('’', "'", $phrase));
+        $phrases[$key] ??= $phrase;
+    }
+    if (count($phrases) > 1000) {
+        throw new RuntimeException('В одном списке может быть до 1000 слов и фраз.');
+    }
+    return $phrases;
+}
+
 function add_pupil_material(string $pupilId, string $action): string {
     $material = ['id' => bin2hex(random_bytes(16)), 'title' => pupil_field('title')];
     $file = $_FILES['file'] ?? [];
@@ -122,6 +146,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         } elseif (in_array($action, ['lesson', 'attachment'], true)) {
             $lessonAnchor = add_pupil_material($selectedId, $action);
+        } elseif ($action === 'learning_progress') {
+            $summary = $_POST['progress_summary'] ?? '';
+            if (!is_string($summary) || strlen($summary) > 1200 || !preg_match('//u', $summary)) {
+                throw new RuntimeException('Сократите запись о занятии.');
+            }
+            $summary = trim($summary);
+            $mastered = progress_phrases('progress_mastered');
+            $review = array_diff_key(progress_phrases('progress_review'), $mastered);
+            $expected = (string)($_POST['progress_version'] ?? '');
+            edit_pupils(static function (array &$pupils) use ($selectedId, $summary, $mastered, $review, $expected) {
+                if (!isset($pupils[$selectedId])) {
+                    throw new RuntimeException('Ученик не найден.');
+                }
+                $previous = $pupils[$selectedId]['learning_progress'] ?? [];
+                if (!hash_equals($previous['version'] ?? '', $expected)) {
+                    throw new RuntimeException('Прогресс уже изменился. Проверьте свежие данные перед сохранением.');
+                }
+                $update = ['summary' => $summary, 'mastered' => array_values($mastered), 'review' => array_values($review)];
+                if ($update === array_intersect_key($previous, $update)) {
+                    return;
+                }
+                $update['gain'] = max(0, count($mastered) - count($previous['mastered'] ?? []));
+                $update['version'] = bin2hex(random_bytes(16));
+                $pupils[$selectedId]['learning_progress'] = $update;
+            });
         } elseif ($action === 'meeting_url') {
             $meetingUrl = trim((string)($_POST['meeting_url'] ?? ''));
             if ($meetingUrl !== '') {
@@ -260,6 +309,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'meeting_url') {
             $_SESSION['pupil_admin_notice'] = $meetingUrl === '' ? 'Ссылка на онлайн-урок убрана.' : 'Ссылка на онлайн-урок сохранена.';
             $location .= '#meeting';
+        } elseif ($action === 'learning_progress') {
+            $_SESSION['pupil_admin_notice'] = 'Прогресс сохранён.';
+            $location .= '#learning-progress';
         } elseif ($reviewQueue && $action === 'homework_review') {
             $location = 'students-admin.php?review=1';
         } elseif ($lessonAnchor !== '') {
@@ -440,6 +492,27 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
                 <button>Сохранить ссылку</button>
             </form>
         </section>
+
+        <?php $progress = $selected['learning_progress'] ?? []; ?>
+        <details class="panel settings" id="learning-progress"<?= ($action ?? '') === 'learning_progress' || $notice === 'Прогресс сохранён.' ? ' open' : '' ?>>
+            <summary>Прогресс на первом экране ученика</summary>
+            <form method="post">
+                <?php pupil_form('learning_progress', $selectedId); ?>
+                <input type="hidden" name="progress_version" value="<?=pe($progress['version'] ?? '')?>">
+                <label>Что получилось на занятии
+                    <textarea name="progress_summary" rows="2" maxlength="300"
+                              placeholder="Рассказал о вчерашнем дне в Past Simple"><?=pe($progress['summary'] ?? '')?></textarea>
+                </label>
+                <label>Освоенные слова и фразы
+                    <textarea name="progress_mastered" rows="4" maxlength="40000"><?=pe(implode("\n", $progress['mastered'] ?? []))?></textarea>
+                </label>
+                <label>Слова и фразы для повторения
+                    <textarea name="progress_review" rows="4" maxlength="40000"><?=pe(implode("\n", $progress['review'] ?? []))?></textarea>
+                </label>
+                <p class="hint">Одно слово или фраза на строку. Фраза из списка освоенных автоматически уберётся из повторения.</p>
+                <button>Сохранить прогресс</button>
+            </form>
+        </details>
 
         <details class="panel settings">
             <summary>Настройки доступа</summary>
