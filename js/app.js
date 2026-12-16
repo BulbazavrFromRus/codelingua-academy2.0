@@ -73,9 +73,9 @@ typeSentence();
 // ---- about ----
 const aboutCard = document.getElementById("aboutCard");
 aboutCard.innerHTML = `
-  <div class="tutor-name">${esc(CONFIG.tutor.name)}</div>
-  <div class="tutor-role">${esc(CONFIG.tutor.role)}</div>
-  <dl>${CONFIG.tutor.facts.map(f => `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`).join("")}</dl>
+  <h3 class="tutor-name">${esc(CONFIG.tutor.name)}</h3>
+  <p class="tutor-role">${esc(CONFIG.tutor.role)}</p>
+  <dl>${CONFIG.tutor.facts.map(f => `<div class="tutor-fact"><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join("")}</dl>
 `;
 
 document.getElementById("aboutBody").innerHTML = CONFIG.about.paragraphs.map(p => `<p>${esc(p)}</p>`).join("");

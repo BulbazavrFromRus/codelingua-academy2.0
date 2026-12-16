@@ -68,7 +68,7 @@
         // внешняя обводка
         const ring = document.createElementNS(svgNS, "circle");
         ring.setAttribute("cx", C); ring.setAttribute("cy", C); ring.setAttribute("r", R + 4);
-        ring.setAttribute("fill", "#221e1a");
+        ring.setAttribute("fill", "#172742");
         svg.appendChild(ring);
 
         W.segments.forEach((seg, i) => {
@@ -80,7 +80,7 @@
             const path = document.createElementNS(svgNS, "path");
             path.setAttribute("d", `M ${C} ${C} L ${x1} ${y1} A ${R} ${R} 0 ${largeArc} 1 ${x2} ${y2} Z`);
             path.setAttribute("fill", seg.color);
-            path.setAttribute("stroke", "#191613");
+            path.setAttribute("stroke", "#172742");
             path.setAttribute("stroke-width", "2");
             svg.appendChild(path);
 
@@ -90,15 +90,14 @@
             const text = document.createElementNS(svgNS, "text");
             text.setAttribute("x", tx);
             text.setAttribute("y", ty);
-            text.setAttribute("fill", "#191613");
-            text.setAttribute("font-family", "'JetBrains Mono', monospace");
-            text.setAttribute("font-size", "12.5");
-            text.setAttribute("font-weight", "600");
+            text.setAttribute("fill", "#f7fbff");
+            text.setAttribute("font-family", "system-ui, sans-serif");
+            text.setAttribute("font-size", label.length > 12 ? "15" : "17");
+            text.setAttribute("font-weight", "700");
             text.setAttribute("text-anchor", "middle");
             text.setAttribute("dominant-baseline", "middle");
             // поворачиваем текст вдоль радиуса
-            let rot = b.mid;
-            if(rot > 90 && rot < 270) rot += 180; // не «вверх ногами»
+            const rot = b.mid <= 180 ? b.mid - 90 : b.mid - 270;
             text.setAttribute("transform", `rotate(${rot} ${tx} ${ty})`);
 
             // перенос длинных подписей на две строки

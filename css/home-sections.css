@@ -1,0 +1,131 @@
+#about {
+    padding-block: clamp(44px, 7vw, 94px);
+}
+
+#about .section-head { margin-bottom: clamp(20px, 4vw, 36px); }
+#about .section-head h2 { margin: 0; }
+
+#about .about-grid {
+    grid-template-columns: minmax(270px, .9fr) minmax(0, 1.15fr);
+    gap: clamp(22px, 5vw, 66px);
+    align-items: center;
+}
+
+.about-card {
+    padding: clamp(18px, 3.2vw, 36px);
+    border: 1px solid #405983;
+    border-radius: 24px;
+    background:
+        radial-gradient(ellipse at 92% 3%, #365587, transparent 62%),
+        #192b4d;
+    font: inherit;
+    box-shadow: 0 16px 36px #17243b29;
+}
+
+.about-card .tutor-name {
+    margin: 0;
+    color: #f7f9ff;
+    font-size: clamp(24px, 3.5vw, 40px);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -.035em;
+}
+
+.about-card .tutor-role { margin: 8px 0 22px; color: #a7efce; font-size: .95rem; }
+.about-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tutor-fact { padding: 11px 13px; border: 1px solid #6983b369; border-radius: 12px; background: #101f3b55; }
+.tutor-fact:nth-child(3) { grid-column: 1 / -1; }
+.about-card .tutor-fact dt {
+    margin: 0;
+    color: #c5d2ed;
+    font-size: .78rem;
+    line-height: 1.4;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.about-card .tutor-fact dd { margin: 2px 0 0; color: #f7f9ff; font-weight: 650; }
+.about-card .tutor-fact:nth-child(-n+2) dd {
+    font-size: clamp(18px, 2.5vw, 28px);
+    line-height: 1.25;
+    letter-spacing: -.025em;
+}
+
+#wheel {
+    --wheel-mint: #a7efce;
+    --wheel-text: #f7f9ff;
+    --wheel-muted: #c5d2ed;
+    overflow: hidden;
+    padding-block: clamp(42px, 7vw, 92px);
+    background:
+        radial-gradient(ellipse at 24% 30%, #2d4876, transparent 50%),
+        #162440;
+    color: var(--wheel-text);
+}
+
+#wheel .wheel-layout {
+    grid-template-areas: "disk heading" "disk panel";
+    grid-template-columns: minmax(270px, 1fr) minmax(0, 1fr);
+    gap: 22px clamp(32px, 6vw, 80px);
+}
+
+.wheel-stage-wrap {
+    grid-area: disk;
+    width: calc(100% - 24px);
+    max-width: 425px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #6586b7, 0 0 0 9px #253c63, 0 0 0 10px #6586b782, 0 16px 50px #081630a0;
+}
+
+.wheel-pointer {
+    top: -12px;
+    border-left-width: 13px;
+    border-right-width: 13px;
+    border-top: 21px solid var(--wheel-mint);
+}
+
+.wheel-hub {
+    width: 16%;
+    height: 16%;
+    border: 1px solid #a7efceaa;
+    background: #172742;
+    color: var(--wheel-mint);
+    font-size: clamp(13px, 2vw, 18px);
+    box-shadow: 0 6px 15px #101f3b88;
+}
+
+.wheel-panel { grid-area: panel; max-width: 520px; }
+.wheel-heading { grid-area: heading; align-self: end; width: 100%; max-width: 520px; }
+.wheel-panel { align-self: start; }
+.wheel-heading h2 { color: var(--wheel-text); margin: 0 0 10px; }
+.wheel-intro { margin: 0; color: var(--wheel-muted); font-size: 1.05rem; }
+.wheel-spins-left { margin-bottom: 12px; color: var(--wheel-muted); letter-spacing: normal; }
+.wheel-spins-left b { color: var(--wheel-text); }
+
+.wheel-panel .btn {
+    width: 100%;
+    max-width: 300px;
+    min-width: 0;
+    border-color: var(--wheel-mint);
+    background: var(--wheel-mint);
+    color: #142e37;
+    cursor: pointer;
+}
+.wheel-panel .btn:not(:disabled):hover { background: #c8f7e3; }
+.wheel-panel .btn:disabled { border-color: #537098; background: #2b446c; color: var(--wheel-muted); cursor: default; }
+.wheel-panel .btn:focus-visible { outline: 2px solid var(--wheel-mint); outline-offset: 4px; }
+
+.wheel-note { color: var(--wheel-mint); min-height: 0; }
+.wheel-note:empty, .wheel-history:empty { display: none; }
+.wheel-rules { margin: 20px 0 0; padding-top: 15px; border-color: #6079a265; color: var(--wheel-muted); }
+.wheel-result { background: #24395c; border-color: #6586b7; border-left-color: var(--wheel-mint); }
+.wheel-result .wr-label, .wheel-history .wh-title, .wheel-history .wh-item { color: var(--wheel-muted); }
+.wheel-result .wr-code, .wheel-history .wh-item .wh-code { color: var(--wheel-mint); }
+
+@media (max-width: 800px) {
+    #about .about-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 880px) {
+    #wheel .wheel-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heading" "disk" "panel"; row-gap: 30px; }
+    .wheel-stage-wrap { max-width: 365px; }
+}

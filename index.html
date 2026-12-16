@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/quiz.css?v=1">
     <link rel="stylesheet" href="css/tap-cards.css?v=2">
     <link rel="stylesheet" href="css/math-exams.css?v=2">
+    <link rel="stylesheet" href="css/home-sections.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">К основному содержанию</a>
@@ -237,7 +238,6 @@
     <section id="about">
         <div class="wrap">
             <div class="section-head reveal">
-                <p class="section-tag"><span class="num">01</span> О школе</p>
                 <h2 class="text-balance">Кто ведёт занятия</h2>
             </div>
             <div class="about-grid">
@@ -312,15 +312,14 @@
     <!-- ===================================================================
          WHEEL OF FORTUNE
          =================================================================== -->
-    <section class="section-ink" id="wheel">
+    <section class="section-ink" id="wheel" aria-labelledby="wheelTitle">
         <div class="wrap">
-            <div class="section-head reveal">
-                <p class="section-tag"><span class="num">07</span> Бонус</p>
-                <h2 id="wheelTitle" class="text-balance"></h2>
-                <p id="wheelSubtitle"></p>
-            </div>
-
             <div class="wheel-layout reveal">
+                <div class="wheel-heading">
+                    <h2 id="wheelTitle" class="text-balance"></h2>
+                    <p class="wheel-intro" id="wheelSubtitle"></p>
+                </div>
+
                 <div class="wheel-stage-wrap">
                     <div class="wheel-pointer" aria-hidden="true"></div>
                     <div class="wheel-stage" id="wheelStage"></div>
@@ -329,7 +328,7 @@
 
                 <div class="wheel-panel">
                     <div class="wheel-spins-left" id="wheelSpinsLeft" aria-live="polite"></div>
-                    <button class="btn btn-accent" id="wheelSpinBtn">Крутить колесо</button>
+                    <button class="btn btn-accent" id="wheelSpinBtn" type="button">Крутить колесо</button>
                     <p class="wheel-note" id="wheelCooldownNote" aria-live="polite"></p>
                     <div class="wheel-result hidden" id="wheelResult" aria-live="polite"></div>
                     <div class="wheel-history" id="wheelHistory"></div>
@@ -401,11 +400,11 @@
     </div>
 </footer>
 
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script src="content.php"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/app.js?v=4"></script>
 <script src="js/gallery.js"></script>
-<script src="js/wheel.js"></script>
+<script src="js/wheel.js?v=2"></script>
 <script src="js/page-motion.js"></script>
 <script src="js/quiz-questions.js?v=1" defer></script>
 <script src="js/quiz.js?v=1" defer></script>
