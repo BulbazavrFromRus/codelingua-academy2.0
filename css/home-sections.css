@@ -232,3 +232,117 @@
 @media (max-width: 480px) {
     .process-cta { justify-self: stretch; }
 }
+
+#contact {
+    --booking-text: #17362f;
+    --booking-muted: #48635c;
+    --booking-border: #b7d4ca;
+    --booking-accent: #1d5e50;
+    padding-block: clamp(42px, 7vw, 88px);
+    background:
+        radial-gradient(ellipse at 9% 12%, #d2eee3, transparent 54%),
+        linear-gradient(132deg, #f3fbf7, #eaf5f3);
+    color: var(--booking-text);
+}
+
+#contact .contact-wrap {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    grid-template-areas: "intro form" "direct form";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(30px, 6vw, 88px);
+    row-gap: 24px;
+}
+
+.contact-info { grid-area: intro; }
+.contact-info h2 {
+    max-width: 13ch;
+    margin: 0 0 14px;
+    color: var(--booking-text);
+    font-size: clamp(32px, 4.3vw, 58px);
+    letter-spacing: -.045em;
+}
+.contact-info > p { max-width: 37ch; margin: 0; color: var(--booking-muted); }
+.contact-direct { grid-area: direct; min-width: 0; max-width: 430px; }
+.contact-direct h3 { margin: 0 0 10px; font-size: 1rem; color: var(--booking-text); }
+.contact-direct .contact-channels { gap: 8px; border: 0; }
+.contact-direct .channel {
+    gap: 11px;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--booking-border);
+    border-radius: 12px;
+    background: #ffffffa8;
+    color: var(--booking-text);
+    font: inherit;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.contact-direct .channel:hover { padding-left: 12px; border-color: var(--booking-accent); background: white; }
+.contact-direct .channel .ic { border-radius: 9px; background: #d7eee5; color: var(--booking-accent); }
+.contact-direct .ch-text { min-width: 0; }
+.contact-direct .ch-label { display: block; margin: 0; color: var(--booking-text); font-size: .88rem; font-weight: 700; }
+.contact-direct .ch-value { display: block; color: var(--booking-muted); font-size: .82rem; overflow-wrap: anywhere; }
+.contact-direct .ch-arrow { margin-left: auto; color: var(--booking-accent); font-weight: 700; }
+
+#contact #bookingForm {
+    grid-area: form;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    min-width: 0;
+    padding: clamp(17px, 3.5vw, 34px);
+    border: 1px solid var(--booking-border);
+    border-radius: 23px;
+    background: #fff;
+    box-shadow: 0 18px 42px #284d4222;
+}
+#bookingForm > :not(.booking-short) { grid-column: 1 / -1; }
+#bookingForm .form-group { min-width: 0; margin: 0; }
+#bookingForm .form-group label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 9px;
+    margin: 0 0 6px;
+    color: var(--booking-text);
+    font: 660 .9rem/1.35 var(--font-serif);
+    letter-spacing: normal;
+    text-transform: none;
+}
+#bookingForm label span { color: var(--booking-muted); font-size: .78rem; font-weight: 500; }
+#bookingForm :is(input, select, textarea) {
+    display: block;
+    min-height: 46px;
+    padding: 9px 11px;
+    border: 1px solid var(--booking-border);
+    border-radius: 9px;
+    background: #f7fbf9;
+    color: var(--booking-text);
+}
+#bookingForm :is(input, textarea)::placeholder { color: var(--booking-muted); opacity: 1; }
+#bookingForm :is(input, select, textarea):focus { border-color: var(--booking-accent); outline: 2px solid #28796348; }
+#bookingForm button[type="submit"] {
+    justify-content: center;
+    min-height: 48px;
+    background: var(--booking-accent);
+    color: #fff;
+    cursor: pointer;
+}
+#bookingForm button[type="submit"]:hover { background: #174b40; }
+#bookingForm button[type="submit"]:disabled { cursor: default; opacity: .7; }
+#bookingForm .form-status { min-height: 0; margin: 0; }
+#bookingForm .form-status:empty { display: none; }
+#bookingForm .form-status.err { color: #a02b3b; }
+#bookingForm .form-note { margin: 0; color: var(--booking-muted); }
+.contact-direct .channel:focus-visible, #bookingForm button:focus-visible { outline: 2px solid var(--booking-accent); outline-offset: 3px; }
+
+@media (max-width: 860px) {
+    #contact .contact-wrap {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "intro" "form" "direct";
+        grid-template-rows: auto;
+    }
+}
+
+@media (max-width: 520px) {
+    #contact #bookingForm { grid-template-columns: minmax(0, 1fr); }
+}

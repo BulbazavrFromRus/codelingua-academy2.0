@@ -141,7 +141,7 @@ const contactChannels = document.getElementById("contactChannels");
 CONFIG.contact.channels.forEach(c => {
     const a = el("a", {class:"channel", href:c.href, target:"_blank", rel:"noopener"});
     const icon = CHANNEL_ICONS[c.label.toLowerCase()] || esc(c.icon);
-    a.innerHTML = `<span class="ic">${icon}</span><span><span class="ch-label">${esc(c.label)}</span>${esc(c.value)}</span>`;
+    a.innerHTML = `<span class="ic">${icon}</span><span class="ch-text"><span class="ch-label">${esc(c.label)}</span><span class="ch-value">${esc(c.value)}</span></span><span class="ch-arrow" aria-hidden="true">↗</span>`;
     contactChannels.appendChild(a);
 });
 

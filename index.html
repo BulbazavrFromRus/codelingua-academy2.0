@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/quiz.css?v=1">
     <link rel="stylesheet" href="css/tap-cards.css?v=2">
     <link rel="stylesheet" href="css/math-exams.css?v=2">
-    <link rel="stylesheet" href="css/home-sections.css?v=2">
+    <link rel="stylesheet" href="css/home-sections.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">К основному содержанию</a>
@@ -341,21 +341,19 @@
     <!-- ===================================================================
          CONTACT
          =================================================================== -->
-    <section id="contact">
+    <section id="contact" aria-labelledby="contact-title">
         <div class="wrap">
             <div class="contact-wrap reveal">
                 <div class="contact-info">
-                    <p class="section-tag"><span class="num">08</span> Контакты</p>
-                    <h2 class="text-balance">Записаться на занятие</h2>
+                    <h2 class="text-balance" id="contact-title">Записаться на занятие</h2>
                     <p id="contactLede"></p>
-                    <div class="contact-channels" id="contactChannels"></div>
                 </div>
                 <form id="bookingForm" action="https://formspree.io/f/mrewvoja" method="POST">
-                    <div class="form-group">
+                    <div class="form-group booking-short">
                         <label for="f-name">Имя</label>
                         <input id="f-name" name="name" type="text" required placeholder="Как к вам обращаться" autocomplete="name">
                     </div>
-                    <div class="form-group">
+                    <div class="form-group booking-short">
                         <label for="f-contact">Telegram, WhatsApp или email</label>
                         <input id="f-contact" name="contact" type="text" required placeholder="@username или почта">
                     </div>
@@ -380,13 +378,17 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="f-msg">Цель занятий</label>
-                        <textarea id="f-msg" name="message" placeholder="Например: подготовка к собеседованиям на английском"></textarea>
+                        <label for="f-msg">Цель занятий <span>необязательно</span></label>
+                        <textarea id="f-msg" name="message" placeholder="Что хотите подтянуть или к какому экзамену готовитесь?"></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary btn-block">Отправить заявку</button>
                     <p class="form-status" id="formStatus" aria-live="polite"></p>
                     <p class="form-note">После отправки заявки я рассмотрю её и свяжусь с вами в течение суток.</p>
                 </form>
+                <div class="contact-direct" aria-labelledby="contact-direct-title">
+                    <h3 id="contact-direct-title">Написать напрямую</h3>
+                    <div class="contact-channels" id="contactChannels"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -400,9 +402,9 @@
     </div>
 </footer>
 
-<script src="js/config.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
 <script src="content.php"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 <script src="js/gallery.js"></script>
 <script src="js/wheel.js?v=2"></script>
 <script src="js/page-motion.js"></script>
