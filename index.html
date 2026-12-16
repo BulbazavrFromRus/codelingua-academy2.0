@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/refresh.css">
     <link rel="stylesheet" href="css/quiz.css?v=1">
     <link rel="stylesheet" href="css/tap-cards.css?v=2">
+    <link rel="stylesheet" href="css/math-exams.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">К основному содержанию</a>
@@ -58,6 +59,10 @@
                 <h1 id="heroTitle" class="text-balance"></h1>
                 <p class="lede" id="heroLede"></p>
                 <div class="subject-tags"><a href="#courses" data-filter="english">Английский</a><a href="#courses" data-filter="math">Математика</a></div>
+                <a class="exam-hero-link" href="#math-exams">
+                    Подготовка к ОГЭ и ЕГЭ по математике
+                    <span aria-hidden="true">↓</span>
+                </a>
             </div>
 
             <div class="hero-visual">
@@ -124,6 +129,42 @@
     <div class="ticker" aria-hidden="true">
         <div class="ticker-track" id="tickerTrack"></div>
     </div>
+
+    <section id="math-exams" class="exam-section section-line" aria-labelledby="math-exams-title">
+        <div class="wrap">
+            <div class="exam-heading">
+                <h2 id="math-exams-title">Подготовка к ОГЭ и ЕГЭ по математике</h2>
+                <p>Индивидуальные занятия онлайн. На пробном уроке определим, какие темы нужно подтянуть, и составим план подготовки.</p>
+            </div>
+            <div class="exam-grid">
+                <article class="exam-card">
+                    <p class="exam-grade">9 класс</p>
+                    <h3>ОГЭ</h3>
+                    <p>Закроем пробелы, разберём задания экзамена и потренируем оформление решений.</p>
+                    <a class="exam-booking" href="#contact" data-exam-course="ОГЭ по математике">
+                        Выбрать ОГЭ <span aria-hidden="true">→</span>
+                    </a>
+                </article>
+                <article class="exam-card">
+                    <p class="exam-grade">11 класс</p>
+                    <h3>Базовый ЕГЭ</h3>
+                    <p>Повторим основные темы и отработаем типовые задачи.</p>
+                    <a class="exam-booking" href="#contact" data-exam-course="Базовый ЕГЭ по математике">
+                        Выбрать базовый ЕГЭ <span aria-hidden="true">→</span>
+                    </a>
+                </article>
+                <article class="exam-card">
+                    <p class="exam-grade">11 класс</p>
+                    <h3>Профильный ЕГЭ</h3>
+                    <p>Разберём сложные задания и выстроим подготовку под ваш целевой балл.</p>
+                    <a class="exam-booking" href="#contact" data-exam-course="Профильный ЕГЭ по математике">
+                        Выбрать профильный ЕГЭ <span aria-hidden="true">→</span>
+                    </a>
+                </article>
+            </div>
+            <p class="exam-note">Первое занятие бесплатно.</p>
+        </div>
+    </section>
 
     <section id="quiz" class="quiz-section section-line" aria-labelledby="quiz-title" hidden>
         <div class="wrap quiz-layout">
@@ -323,6 +364,11 @@
                         <label for="f-course">Курс</label>
                         <select id="f-course" name="course">
                             <option value="">Помогите выбрать</option>
+                            <optgroup label="Подготовка к экзаменам">
+                                <option data-subject="math">ОГЭ по математике</option>
+                                <option data-subject="math">Базовый ЕГЭ по математике</option>
+                                <option data-subject="math">Профильный ЕГЭ по математике</option>
+                            </optgroup>
                         </select>
                     </div>
                     <div class="form-group" id="levelGroup">
@@ -357,7 +403,7 @@
 
 <script src="js/config.js?v=3"></script>
 <script src="content.php"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 <script src="js/gallery.js"></script>
 <script src="js/wheel.js"></script>
 <script src="js/page-motion.js"></script>

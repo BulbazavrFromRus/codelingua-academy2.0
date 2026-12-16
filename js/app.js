@@ -169,21 +169,25 @@ const courseSelect = document.getElementById("f-course");
 const levelGroup = document.getElementById("levelGroup");
 const levelSelect = document.getElementById("f-level");
 
-CONFIG.courses.forEach(course => courseSelect.add(new Option(course.title, course.title)));
+CONFIG.courses.forEach(course => {
+    const option = new Option(course.title, course.title);
+    option.dataset.subject = course.subject;
+    courseSelect.add(option);
+});
 
 function updateLevel() {
-    const course = CONFIG.courses[courseSelect.selectedIndex - 1];
-    const isMath = course?.subject === "math";
+    const isMath = courseSelect.selectedOptions[0]?.dataset.subject === "math";
     levelGroup.hidden = isMath;
     levelSelect.disabled = isMath;
 }
 
 courseSelect.addEventListener("change", updateLevel);
 window.addEventListener("pageshow", updateLevel);
-document.querySelectorAll("[data-course]").forEach(link => {
+document.querySelectorAll("[data-course], [data-exam-course]").forEach(link => {
     link.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        if (link.dataset.course) courseSelect.selectedIndex = Number(link.dataset.course);
+        const courseTitle = link.dataset.examCourse ?? CONFIG.courses[Number(link.dataset.course) - 1]?.title;
+        if (courseTitle) courseSelect.value = courseTitle;
         updateLevel();
     });
 });

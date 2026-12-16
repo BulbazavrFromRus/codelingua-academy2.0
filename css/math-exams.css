@@ -1,0 +1,65 @@
+.exam-hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 8px 14px;
+    border: 1px solid #d6bd65;
+    border-radius: 12px;
+    background: #fff3c8;
+    color: #17243b;
+    font-weight: 750;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.exam-hero-link:hover { background: #ffe9a2; }
+
+.exam-section {
+    padding-block: clamp(42px, 6vw, 78px);
+    background: #fff6db;
+}
+
+.exam-heading { max-width: 720px; margin-bottom: clamp(20px, 4vw, 32px); }
+.exam-heading h2 { margin: 0 0 12px; }
+.exam-heading p { max-width: 57ch; margin: 0; color: var(--muted); }
+
+.exam-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap: 14px;
+}
+
+.exam-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: clamp(16px, 2.5vw, 28px);
+    border: 1px solid #e6d5aa;
+    border-radius: 16px;
+    background: var(--paper-raise);
+}
+
+.exam-card h3 { margin: 0; font-size: clamp(20px, 2.6vw, 25px); line-height: 1.25; }
+.exam-card p { margin: 0; color: var(--muted); }
+.exam-card .exam-grade { color: #5b480e; font-size: .85rem; font-weight: 700; }
+
+.exam-booking {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: auto;
+    padding: 8px 0 0;
+    color: #273f96;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.exam-booking:hover { color: var(--ink); }
+.exam-hero-link:focus-visible, .exam-booking:focus-visible { outline: 2px solid #273f96; outline-offset: 4px; }
+
+.exam-note { margin: 15px 0 0; color: var(--muted); font-size: .9rem; }
