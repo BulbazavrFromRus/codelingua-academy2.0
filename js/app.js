@@ -107,17 +107,20 @@ CONFIG.steps.forEach((s, idx) => {
 
 // ---- reviews ----
 const reviewGrid = document.getElementById("reviewGrid");
-CONFIG.reviews.forEach(r => {
-    const card = el("div", {class:"review-card"});
-    const initial = r.name.charAt(0);
+CONFIG.reviews.forEach(review => {
+    const card = el("figure", {class:"review-card"});
+    const initial = review.name.charAt(0);
     card.innerHTML = `
-    <span class="review-log">${esc(r.log)}</span>
-    <p class="review-text">«${esc(r.text)}»</p>
-    <div class="review-who">
-      <span class="avatar" style="background:${esc(r.color)}">${esc(initial)}</span>
-      <span>${esc(r.name)} — ${esc(r.role)}</span>
-    </div>
-  `;
+      <span class="review-quote" aria-hidden="true">“</span>
+      <blockquote class="review-text">${esc(review.text)}</blockquote>
+      <figcaption class="review-who">
+          <span class="avatar" aria-hidden="true">${esc(initial)}</span>
+          <span class="review-identity">
+              <strong>${esc(review.name)}</strong>
+              <span>${esc(review.role)}</span>
+          </span>
+      </figcaption>
+    `;
     reviewGrid.appendChild(card);
 });
 

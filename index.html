@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/quiz.css?v=1">
     <link rel="stylesheet" href="css/tap-cards.css?v=2">
     <link rel="stylesheet" href="css/math-exams.css?v=2">
-    <link rel="stylesheet" href="css/home-sections.css?v=3">
+    <link rel="stylesheet" href="css/home-sections.css?v=4">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">К основному содержанию</a>
@@ -282,30 +282,32 @@
     <!-- ===================================================================
          REVIEWS  (dark editorial band)
          =================================================================== -->
-    <section class="section-ink" id="reviews">
+    <section class="section-ink" id="reviews" aria-labelledby="reviews-title">
         <div class="wrap">
-            <div class="section-head reveal">
-                <p class="section-tag"><span class="num">04</span> Отзывы</p>
-                <h2 class="text-balance">Что говорят ученики</h2>
-            </div>
+            <h2 class="feedback-heading text-balance reveal" id="reviews-title">Что говорят ученики</h2>
             <div class="review-grid" id="reviewGrid"></div>
         </div>
     </section>
 
-    <section id="gallery" class="section-line"><div class="wrap"><div class="section-head"><p class="section-tag">Из учебной практики</p><h2>Как проходят занятия</h2></div><div id="lessonGallery" class="lesson-gallery"><p>Фотографии занятий появятся здесь.</p></div></div></section>
-    <!-- ===================================================================
-         FAQ
-         =================================================================== -->
-    <section class="section-line" id="faq">
+    <section id="gallery" class="section-line" aria-labelledby="gallery-title">
         <div class="wrap">
-            <div class="faq-grid">
-                <div class="section-head reveal">
-                    <p class="section-tag"><span class="num">06</span> FAQ</p>
-                    <h2 class="text-balance">Частые вопросы</h2>
-                    <p>Не нашли ответ? Напишите в Telegram — отвечаю в течение дня.</p>
+            <h2 class="feedback-heading text-balance reveal" id="gallery-title">Как проходят занятия</h2>
+            <div id="lessonGallery" class="lesson-gallery">
+                <div class="gallery-empty">
+                    <span class="gallery-empty-icon" aria-hidden="true"></span>
+                    <p>Фотографии занятий появятся здесь.</p>
                 </div>
-                <div class="faq-list reveal" id="faqList"></div>
             </div>
+        </div>
+    </section>
+
+    <section class="section-line" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq-grid">
+            <div class="faq-intro reveal">
+                <h2 class="feedback-heading text-balance" id="faq-title">Частые вопросы</h2>
+                <a class="faq-contact" href="#contact">Задать свой вопрос <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="faq-list reveal" id="faqList"></div>
         </div>
     </section>
 
@@ -404,8 +406,8 @@
 
 <script src="js/config.js?v=5"></script>
 <script src="content.php"></script>
-<script src="js/app.js?v=6"></script>
-<script src="js/gallery.js"></script>
+<script src="js/app.js?v=7"></script>
+<script src="js/gallery.js?v=2"></script>
 <script src="js/wheel.js?v=2"></script>
 <script src="js/page-motion.js"></script>
 <script src="js/quiz-questions.js?v=1" defer></script>
