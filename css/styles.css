@@ -148,7 +148,7 @@ header{
 .btn-ghost{background:transparent; border-color:var(--ink); color:var(--ink);}
 .btn-ghost:hover{background:var(--ink); color:var(--paper);}
 .btn-accent{background:var(--accent); color:#fffdf8;}
-.btn-accent:hover{background:#b93c17;}
+.btn-accent:hover{background:var(--accent-hover);}
 .btn-accent:disabled{background:var(--ink-line); color:var(--ink-muted); cursor:not-allowed;}
 .btn-block{width:100%;}
 
@@ -589,7 +589,7 @@ form#bookingForm{
 
 .form-status{font-family:var(--font-mono); font-size:13px; margin:14px 0 0; min-height:1em;}
 .form-status.ok{color:#3a7d47;}
-.form-status.err{color:var(--accent);}
+.form-status.err{color:#a02b3b;}
 .form-note{font-size:13px; color:var(--muted); margin:14px 0 0; line-height:1.55;}
 
 /* ---------------------------------------------------------------------

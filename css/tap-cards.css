@@ -14,27 +14,39 @@
 .tap-app {
     padding: clamp(14px, 2.5vw, 24px);
     border-radius: 22px;
-    background: #17243b;
-    color: #f4f6fb;
+    background: var(--ink);
+    color: var(--paper);
     box-shadow: 0 18px 48px #17243b25;
 }
 
 .tap-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .tap-header h2 { margin: 0; font-size: clamp(22px, 3vw, 30px); line-height: 1.15; }
-.tap-header p { margin: 7px 0 0; font-size: .88rem; line-height: 1.35; color: #c1cce0; }
-#tap-counter { flex: none; font: 600 .8rem/1.5 var(--font-mono); color: #e2eaff; }
+.tap-header p { margin: 7px 0 0; font-size: .88rem; line-height: 1.35; color: var(--ink-muted); }
+#tap-counter { flex: none; font: 600 .8rem/1.5 var(--font-mono); color: var(--blue-on-dark-hover); }
 .tap-meta { display: flex; align-items: center; gap: 10px; min-height: 23px; margin: 4px 0; }
-#tap-progress { flex: 1; min-width: 0; height: 7px; accent-color: #93e9bd; }
-#tap-streak { color: #b6f2d4; font-size: .79rem; font-weight: 650; }
+#tap-progress {
+    flex: 1;
+    min-width: 0;
+    height: 7px;
+    appearance: none;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ink-line);
+    accent-color: var(--blue-on-dark);
+}
+#tap-progress::-webkit-progress-bar { border-radius: 6px; background: var(--ink-line); }
+#tap-progress::-webkit-progress-value { border-radius: 6px; background: var(--blue-on-dark); }
+#tap-progress::-moz-progress-bar { border-radius: 6px; background: var(--blue-on-dark); }
+#tap-streak { color: var(--blue-on-dark); font-size: .79rem; font-weight: 650; }
 
 .tap-card, #tap-done {
     min-height: 166px;
     width: 100%;
     padding: clamp(14px, 2.25vw, 23px);
-    border: 1px solid #aebffd;
+    border: 1px solid var(--blue-border);
     border-radius: 15px;
-    color: #17243b;
-    background: #e7edff;
+    color: var(--ink);
+    background: var(--blue-soft);
     text-align: left;
 }
 
@@ -47,9 +59,9 @@
     touch-action: manipulation;
 }
 
-.tap-card[data-category="math"] { background: #daf6e7; border-color: #9ed5bb; }
+.tap-card[data-category="math"] { background: var(--blue-wash); border-color: var(--blue-border); }
 .tap-card:active { transform: translateY(1px); }
-#tap-topic { font: 650 .77rem/1.25 var(--font-mono); color: #344971; }
+#tap-topic { font: 650 .77rem/1.25 var(--font-mono); color: var(--muted); }
 #tap-prompt { font-size: clamp(21px, 3vw, 32px); line-height: 1.16; font-weight: 750; overflow-wrap: anywhere; }
 #tap-detail { font-size: .88rem; line-height: 1.38; }
 
@@ -62,18 +74,18 @@
     border: 0;
     border-radius: 8px;
     color: #fff;
-    background: #314ba8;
+    background: var(--accent);
     font-size: .83rem;
     font-weight: 700;
 }
 
-.tap-card:hover .tap-action, #tap-more:hover { background: #243879; }
-.tap-card:focus-visible, .tap-app a:focus-visible, #tap-more:focus-visible { outline: 3px solid #d5ab45; outline-offset: 3px; }
+.tap-card:hover .tap-action, #tap-more:hover { background: var(--accent-hover); }
+.tap-card:focus-visible, .tap-app a:focus-visible, #tap-more:focus-visible { outline: 3px solid var(--blue-on-dark); outline-offset: 3px; }
 
 .tap-quiz-link {
     display: inline-block;
     margin-top: 10px;
-    color: #e0e9ff;
+    color: var(--blue-on-dark-hover);
     font-size: .84rem;
     text-underline-offset: 3px;
 }

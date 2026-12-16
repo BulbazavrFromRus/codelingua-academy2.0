@@ -1,7 +1,30 @@
-:root{--paper:#f4f6fb;--paper-raise:#fff;--ink:#17243b;--muted:#526079;--line:#dce3ee;--accent:#3758c9;--ink-raise:#223451;--ink-line:#41516d;--ink-muted:#c1cce0;--radius:18px;--font-serif:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--maxw:1280px}
-.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 15%,#dce4ff 0,transparent 55%),radial-gradient(ellipse at 10% 100%,#e0f4ee 0,transparent 45%)}
-.hero-copy,.hero-visual{position:relative;animation:arrive .7s ease both}.hero-visual{animation-delay:.15s}.term{box-shadow:0 24px 65px #17243b25;border-radius:20px;overflow:hidden}.subject-tags{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.subject-tags a{border:1px solid #b9c9ec;border-radius:100px;padding:6px 14px;font-size:13px;font-weight:650;background:#ffffffa8}.btn,.nav-cta{border-radius:12px}.course-card,.review-card{border-radius:18px;transition:transform .25s,box-shadow .25s}.course-card:hover,.review-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #17243b18}.lesson-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}.lesson-gallery figure{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white}.lesson-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover}.lesson-gallery figcaption{padding:14px}.hero h1{letter-spacing:-.055em}@keyframes arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.student-entry{color:#3758c9;font-weight:700;font-size:14px;text-decoration:none;padding:8px;white-space:nowrap}@media(max-width:600px){.student-entry{font-size:12px;white-space:normal;line-height:1.2}}
+:root {
+    --paper: #f4f7fc;
+    --paper-raise: #fff;
+    --ink: #17243b;
+    --muted: #4a607d;
+    --line: #d7e3f2;
+    --accent: #3058b6;
+    --accent-hover: #234487;
+    --ink-raise: #223957;
+    --ink-line: #4b668d;
+    --ink-muted: #c3d4eb;
+    --blue-wash: #f2f7ff;
+    --blue-soft: #e3eefc;
+    --blue-border: #b6cbe8;
+    --blue-border-strong: #91afd7;
+    --blue-on-dark: #bedbff;
+    --blue-on-dark-hover: #dcecff;
+    --navy-boundary: #14233c;
+    --blue-gradient: linear-gradient(135deg, var(--blue-wash), var(--blue-soft));
+    --navy-gradient: radial-gradient(ellipse at 92% 9%, #2d4a73, transparent 63%), #172842;
+    --radius: 18px;
+    --font-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --maxw: 1280px;
+}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 15%,#d8e7fd 0,transparent 57%),radial-gradient(ellipse at 10% 100%,var(--blue-soft) 0,transparent 46%)}
+.hero-copy,.hero-visual{position:relative;animation:arrive .7s ease both}.hero-visual{animation-delay:.15s}.term{box-shadow:0 24px 65px #17243b25;border-radius:20px;overflow:hidden}.subject-tags{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.subject-tags a{border:1px solid var(--blue-border);border-radius:100px;padding:6px 14px;font-size:13px;font-weight:650;background:#ffffffa8}.btn,.nav-cta{border-radius:12px}.course-card,.review-card{border-radius:18px;transition:transform .25s,box-shadow .25s}.course-card:hover,.review-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #17243b18}.lesson-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}.lesson-gallery figure{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white}.lesson-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover}.lesson-gallery figcaption{padding:14px}.hero h1{letter-spacing:-.055em}@keyframes arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.student-entry{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;padding:8px;white-space:nowrap}@media(max-width:600px){.student-entry{font-size:12px;white-space:normal;line-height:1.2}}
 
 html { scroll-padding-top: 76px; }
 
@@ -29,7 +52,7 @@ html { scroll-padding-top: 76px; }
     position: absolute;
     inset: auto 0 -1px;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent), #227a6f);
+    background: linear-gradient(90deg, var(--accent), #6a9cdb);
     transform: scaleX(0);
     transform-origin: left center;
     pointer-events: none;
@@ -41,8 +64,8 @@ html { scroll-padding-top: 76px; }
     inset: -10px 0 -150px;
     pointer-events: none;
     background-image:
-        linear-gradient(#3758c916 1px, transparent 1px),
-        linear-gradient(90deg, #3758c916 1px, transparent 1px);
+        linear-gradient(#3058b616 1px, transparent 1px),
+        linear-gradient(90deg, #3058b616 1px, transparent 1px);
     background-size: 32px 32px;
     mask-image: radial-gradient(ellipse at 75% 26%, black, transparent 62%);
     transform: translateY(var(--hero-shift, 0px));

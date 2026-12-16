@@ -174,12 +174,12 @@ const CONFIG = {
         // просто определяет иконку в истории результатов).
         segments: [
             {label:"Скидка 5%",              type:"discount", weight:10, color:"#304d82"},
-            {label:"Бесплатные материалы",   type:"bonus",     weight:10, color:"#17605b"},
-            {label:"Скидка 10%",             type:"discount", weight:10, color:"#3f4a8f"},
+            {label:"Бесплатные материалы",   type:"bonus",     weight:10, color:"#27608b"},
+            {label:"Скидка 10%",             type:"discount", weight:10, color:"#3b5f9a"},
             {label:"Разбор эссе бесплатно",  type:"bonus",     weight:15, color:"#275379"},
             {label:"Скидка 15%",             type:"discount", weight:10, color:"#345494"},
-            {label:"Доп. урок бесплатно",    type:"bonus",     weight:15, color:"#206658"},
-            {label:"Скидка 20% 🎉",          type:"discount", weight:10,  color:"#404c79"},
+            {label:"Доп. урок бесплатно",    type:"bonus",     weight:15, color:"#316991"},
+            {label:"Скидка 20% 🎉",          type:"discount", weight:10,  color:"#324f76"},
         ],
 
         rulesText: "Можно крутить 3 раза подряд, дальше колесо снова станет доступно через неделю. Промокод действует 14 дней — назовите его или покажите скриншот при записи на занятие.",
