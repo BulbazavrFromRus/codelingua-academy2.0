@@ -97,8 +97,11 @@ CONFIG.courses.forEach((c, idx) => {
 // ---- steps ----
 const stepsGrid = document.getElementById("stepsGrid");
 CONFIG.steps.forEach((s, idx) => {
-    const step = el("div", {class:"step"});
-    step.innerHTML = `<div class="step-num">0${idx+1}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>`;
+    const step = el("li", {class:"step"});
+    step.innerHTML = `
+        <span class="step-num" aria-hidden="true">${idx + 1}</span>
+        <div class="process-card"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>
+    `;
     stepsGrid.appendChild(step);
 });
 
