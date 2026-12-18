@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/quiz.css?v=2">
     <link rel="stylesheet" href="css/tap-cards.css?v=3">
     <link rel="stylesheet" href="css/math-exams.css?v=3">
-    <link rel="stylesheet" href="css/home-sections.css?v=5">
+    <link rel="stylesheet" href="css/home-sections.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">К основному содержанию</a>
@@ -354,7 +354,15 @@
                     <h2 class="text-balance" id="contact-title">Записаться на занятие</h2>
                     <p id="contactLede"></p>
                 </div>
-                <form id="bookingForm" action="https://formspree.io/f/mrewvoja" method="POST">
+                <div class="booking-max" id="bookingMax">
+                    <h3>Напишите мне в MAX</h3>
+                    <p>Расскажите, что хотите подтянуть или к какому экзамену готовитесь. Подберём время для пробного занятия.</p>
+                    <p class="booking-course" id="bookingCourse" role="status" hidden></p>
+                    <a class="btn btn-primary btn-block" href="https://max.ru/u/f9LHodD0cOJaWsCiZfXag3m97mPe6tvRx0w0ltlrzeBRG0vASLajfJpTrxI" target="_blank" rel="noopener">
+                        Написать в MAX <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+                <form id="bookingForm" action="https://formspree.io/f/mrewvoja" method="POST" hidden inert>
                     <div class="form-group booking-short">
                         <label for="f-name">Имя</label>
                         <input id="f-name" name="name" type="text" required placeholder="Как к вам обращаться" autocomplete="name">
@@ -392,7 +400,7 @@
                     <p class="form-note">После отправки заявки я рассмотрю её и свяжусь с вами в течение суток.</p>
                 </form>
                 <div class="contact-direct" aria-labelledby="contact-direct-title">
-                    <h3 id="contact-direct-title">Написать напрямую</h3>
+                    <h3 id="contact-direct-title">Другие способы связи</h3>
                     <div class="contact-channels" id="contactChannels"></div>
                 </div>
             </div>
@@ -410,7 +418,7 @@
 
 <script src="js/config.js?v=6"></script>
 <script src="content.php"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/app.js?v=8"></script>
 <script src="js/gallery.js?v=2"></script>
 <script src="js/wheel.js?v=2"></script>
 <script src="js/page-motion.js"></script>

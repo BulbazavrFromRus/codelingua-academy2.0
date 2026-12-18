@@ -174,6 +174,7 @@ document.querySelectorAll("[data-filter]").forEach(control => {
 const courseSelect = document.getElementById("f-course");
 const levelGroup = document.getElementById("levelGroup");
 const levelSelect = document.getElementById("f-level");
+const bookingCourse = document.getElementById("bookingCourse");
 
 CONFIG.courses.forEach(course => {
     const option = new Option(course.title, course.title);
@@ -185,6 +186,8 @@ function updateLevel() {
     const isMath = courseSelect.selectedOptions[0]?.dataset.subject === "math";
     levelGroup.hidden = isMath;
     levelSelect.disabled = isMath;
+    bookingCourse.textContent = courseSelect.value ? `Вы выбрали «${courseSelect.value}».` : "";
+    bookingCourse.hidden = !courseSelect.value;
 }
 
 courseSelect.addEventListener("change", updateLevel);
@@ -205,7 +208,7 @@ const submitBtn = form.querySelector('button[type="submit"]');
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (submitBtn.disabled) return;
+    if (form.hidden || submitBtn.disabled) return;
 
     const name = form.elements.namedItem("name").value.trim();
     const contact = form.elements.namedItem("contact").value.trim();

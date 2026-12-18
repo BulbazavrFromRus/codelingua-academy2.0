@@ -474,3 +474,39 @@
 @media (max-width: 860px) {
     #faq .faq-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+#contact #bookingForm[hidden], .booking-max[hidden] { display: none; }
+
+.booking-max {
+    grid-area: form;
+    min-width: 0;
+    padding: clamp(20px, 4vw, 36px);
+    border: 1px solid var(--blue-border);
+    border-radius: 23px;
+    background: var(--paper-raise);
+    box-shadow: 0 18px 42px #243b6222;
+}
+
+.booking-max h3 {
+    margin: 0 0 10px;
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.15;
+}
+
+.booking-max p { margin: 0 0 16px; color: var(--muted); }
+
+.booking-max .booking-course {
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: var(--blue-soft);
+    color: var(--ink);
+}
+
+.booking-max .btn {
+    justify-content: center;
+    min-height: 48px;
+    background: var(--accent);
+    color: white;
+}
+
+.booking-max .btn:hover { background: var(--accent-hover); }
