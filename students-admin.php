@@ -14,7 +14,8 @@ $reviewQueue = !$reviewHistory && ($_GET['review'] ?? '') === '1';
 $selectedId = (string)($_GET['pupil'] ?? '');
 
 function pupil_field(string $key, int $max = 200): string {
-    $value = trim((string)($_POST[$key] ?? ''));
+    $input = $_POST[$key] ?? '';
+    $value = is_string($input) ? trim($input) : '';
     if ($value === '' || strlen($value) > $max) {
         throw new RuntimeException('Проверьте заполнение полей.');
     }
@@ -174,6 +175,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'version' => bin2hex(random_bytes(16)), 'blocked' => false, 'materials' => [],
                     'data_consent' => $consent
                 ];
+            });
+        } elseif ($action === 'pupil_name') {
+            $name = pupil_field('name');
+            if (!preg_match('//u', $name)) {
+                throw new RuntimeException('Проверьте имя и фамилию.');
+            }
+            edit_pupils(static function (array &$pupils) use ($selectedId, $name) {
+                if (!isset($pupils[$selectedId])) {
+                    throw new RuntimeException('Ученик не найден.');
+                }
+                $pupils[$selectedId]['name'] = $name;
             });
         } elseif ($action === 'consent_record') {
             $consent = pupil_consent_record();
@@ -351,6 +363,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'meeting_url') {
             $_SESSION['pupil_admin_notice'] = $meetingUrl === '' ? 'Ссылка на онлайн-урок убрана.' : 'Ссылка на онлайн-урок сохранена.';
             $location .= '#meeting';
+        } elseif ($action === 'pupil_name') {
+            $_SESSION['pupil_admin_notice'] = 'Имя и фамилия сохранены.';
+            $location .= '#pupil-name';
         } elseif ($action === 'consent_record') {
             $_SESSION['pupil_admin_notice'] = 'Подтверждение согласия сохранено.';
             $location .= '#data-consent';
@@ -519,7 +534,7 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
             <form method="post">
                 <?php pupil_form('create'); ?>
                 <?php pupil_consent_fields(); ?>
-                <label>Имя<input name="name" required></label>
+                <label>Имя и фамилия<input name="name" maxlength="200" required></label>
                 <label>Логин<input name="login" required autocomplete="off"></label>
                 <label>Пароль<input name="password" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></label>
                 <p class="hint">Используйте минимум 12 символов.</p>
@@ -528,6 +543,15 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         </section>
     <?php else: ?>
         <p>Логин: <?=pe($selected['login'])?> · <?= $selected['blocked'] ? 'Доступ заблокирован' : 'Доступ открыт' ?></p>
+        <details class="panel settings" id="pupil-name"<?= ($action ?? '') === 'pupil_name' || $notice === 'Имя и фамилия сохранены.' ? ' open' : '' ?>>
+            <summary>Имя и фамилия ученика</summary>
+            <form method="post">
+                <?php pupil_form('pupil_name', $selectedId); ?>
+                <label>Имя и фамилия<input name="name" value="<?=pe($selected['name'])?>" maxlength="200" required></label>
+                <button>Сохранить имя и фамилию</button>
+            </form>
+        </details>
+
         <details class="panel settings" id="data-consent"<?= ($action ?? '') === 'consent_record' || $notice === 'Подтверждение согласия сохранено.' ? ' open' : '' ?>>
             <summary>Согласие на обработку персональных данных</summary>
             <p><a href="student-consent.html" target="_blank" rel="noopener">Открыть текст согласия</a></p>
