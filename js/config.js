@@ -143,9 +143,9 @@ const CONFIG = {
     contact: {
         lede: "На бесплатном пробном уроке определим ваш уровень, обсудим цель и подберём формат занятий.",
         channels: [
-            {icon:"✈", label:"Telegram", value:"@codelingua", href:"https://t.me/bulbafromrus"},
-            {icon:"☎", label:"WhatsApp", value:"+7 929 367-74-81", href:"https://wa.me/79293677481"},
-            {icon:"✉", label:"Email", value:"bulbakovdanila2003@gmail.com", href:"mailto:bulbakovdanila2003@gmail.com"},
+            {icon:"М", label:"MAX", value:"Данила Бульбаков", href:"https://max.ru/u/f9LHodD0cOJaWsCiZfXag3m97mPe6tvRx0w0ltlrzeBRG0vASLajfJpTrxI"},
+            {icon:"✈", label:"Telegram", value:"@bulbafromrus", href:"https://t.me/bulbafromrus"},
+            {icon:"✉", label:"Почта", value:"bulbakovdanila2003@gmail.com", href:"mailto:bulbakovdanila2003@gmail.com"},
         ],
         formEmail: "hello@codelingua.academy",
     },

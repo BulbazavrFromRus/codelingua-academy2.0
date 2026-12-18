@@ -137,14 +137,13 @@ CONFIG.faq.forEach((f, idx) => {
 // SVG-иконки по названию канала (вместо emoji — для единого стиля)
 const CHANNEL_ICONS = {
     telegram: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>`,
-    whatsapp: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
-    email: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>`,
+    "почта": `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>`,
 };
 const contactChannels = document.getElementById("contactChannels");
 CONFIG.contact.channels.forEach(c => {
     const a = el("a", {class:"channel", href:c.href, target:"_blank", rel:"noopener"});
     const icon = CHANNEL_ICONS[c.label.toLowerCase()] || esc(c.icon);
-    a.innerHTML = `<span class="ic">${icon}</span><span class="ch-text"><span class="ch-label">${esc(c.label)}</span><span class="ch-value">${esc(c.value)}</span></span><span class="ch-arrow" aria-hidden="true">↗</span>`;
+    a.innerHTML = `<span class="ic" aria-hidden="true">${icon}</span><span class="ch-text"><span class="ch-label">${esc(c.label)}</span><span class="ch-value">${esc(c.value)}</span></span><span class="ch-arrow" aria-hidden="true">↗</span>`;
     contactChannels.appendChild(a);
 });
 
@@ -253,18 +252,18 @@ form.addEventListener("submit", async (e) => {
             } catch(_){ /* ответ не в формате JSON — оставляем общее сообщение */ }
 
             if(response.status === 429){
-                formStatus.textContent = "Слишком много попыток подряд — подождите пару минут и отправьте снова, либо напишите в Telegram/WhatsApp.";
+                formStatus.textContent = "Слишком много попыток подряд — подождите пару минут и отправьте снова, либо напишите в MAX или Telegram.";
             } else if(reason){
-                formStatus.textContent = `Не получилось отправить (${reason}). Напишите напрямую в Telegram/WhatsApp.`;
+                formStatus.textContent = `Не получилось отправить (${reason}). Напишите напрямую в MAX или Telegram.`;
             } else {
-                formStatus.textContent = `Не получилось отправить (ошибка ${response.status}). Попробуйте ещё раз или напишите в Telegram/WhatsApp.`;
+                formStatus.textContent = `Не получилось отправить (ошибка ${response.status}). Попробуйте ещё раз или напишите в MAX или Telegram.`;
             }
             formStatus.className = "form-status err";
         }
     } catch(err){
         formStatus.textContent = err.name === "AbortError"
-            ? "Сервер долго не отвечает. Попробуйте ещё раз или напишите напрямую в Telegram/WhatsApp."
-            : "Нет соединения. Проверьте интернет и попробуйте ещё раз, либо напишите в Telegram/WhatsApp.";
+            ? "Сервер долго не отвечает. Попробуйте ещё раз или напишите напрямую в MAX или Telegram."
+            : "Нет соединения. Проверьте интернет и попробуйте ещё раз, либо напишите в MAX или Telegram.";
         formStatus.className = "form-status err";
     } finally {
         clearTimeout(timer);
