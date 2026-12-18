@@ -52,6 +52,35 @@ function progress_phrases(string $field): array {
     return $phrases;
 }
 
+function pupil_consent_record(): array {
+    $received = $_POST['consent_received'] ?? '';
+    $timezone = new DateTimeZone('Asia/Omsk');
+    $date = is_string($received) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $received)
+        ? DateTimeImmutable::createFromFormat('!Y-m-d', $received, $timezone)
+        : false;
+    $today = new DateTimeImmutable('today', $timezone);
+    if (!$date || $date->format('Y-m-d') !== $received || $date > $today) {
+        throw new RuntimeException('Укажите дату получения согласия.');
+    }
+    $evidence = $_POST['consent_evidence'] ?? '';
+    if (!is_string($evidence) || trim($evidence) === '' || strlen($evidence) > 500 || !preg_match('//u', $evidence)) {
+        throw new RuntimeException('Укажите, где сохранено подтверждение согласия.');
+    }
+    return [
+        'received' => $received,
+        'evidence' => trim($evidence),
+        'version' => '2026-12-18',
+    ];
+}
+
+function pupil_consent_fields(): void { ?>
+    <p class="hint">Сохраните ответ ученика или его законного представителя, когда согласие должен дать представитель. В поле ниже укажите, где найти подтверждение.</p>
+    <label>Дата получения согласия<input type="date" name="consent_received" required></label>
+    <label>Где сохранено подтверждение
+        <input name="consent_evidence" maxlength="160" placeholder="Например, переписка в MAX от 18 декабря" required>
+    </label>
+<?php }
+
 function add_pupil_material(string $pupilId, string $action): string {
     $material = ['id' => bin2hex(random_bytes(16)), 'title' => pupil_field('title')];
     $file = $_FILES['file'] ?? [];
@@ -126,6 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $selectedId = (string)($_POST['id'] ?? '');
         $lessonAnchor = '';
         if ($action === 'create') {
+            $consent = pupil_consent_record();
             $login = strtolower(pupil_field('login', 40));
             if (!preg_match('/^[a-z0-9_.-]{3,40}$/D', $login)) {
                 throw new RuntimeException('Логин: от 3 до 40 латинских букв, цифр, точек, дефисов или подчёркиваний.');
@@ -133,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = pupil_field('name');
             $hash = pupil_password();
             $selectedId = bin2hex(random_bytes(16));
-            edit_pupils(static function (array &$pupils) use ($selectedId, $login, $name, $hash) {
+            edit_pupils(static function (array &$pupils) use ($selectedId, $login, $name, $hash, $consent) {
                 foreach ($pupils as $pupil) {
                     if ($pupil['login'] === $login) {
                         throw new RuntimeException('Логин занят.');
@@ -141,8 +171,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $pupils[$selectedId] = [
                     'login' => $login, 'name' => $name, 'hash' => $hash,
-                    'version' => bin2hex(random_bytes(16)), 'blocked' => false, 'materials' => []
+                    'version' => bin2hex(random_bytes(16)), 'blocked' => false, 'materials' => [],
+                    'data_consent' => $consent
                 ];
+            });
+        } elseif ($action === 'consent_record') {
+            $consent = pupil_consent_record();
+            edit_pupils(static function (array &$pupils) use ($selectedId, $consent) {
+                if (!isset($pupils[$selectedId])) {
+                    throw new RuntimeException('Ученик не найден.');
+                }
+                if (!empty($pupils[$selectedId]['data_consent'])) {
+                    throw new RuntimeException('Подтверждение уже сохранено.');
+                }
+                $pupils[$selectedId]['data_consent'] = $consent;
             });
         } elseif (in_array($action, ['lesson', 'attachment'], true)) {
             $lessonAnchor = add_pupil_material($selectedId, $action);
@@ -309,6 +351,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'meeting_url') {
             $_SESSION['pupil_admin_notice'] = $meetingUrl === '' ? 'Ссылка на онлайн-урок убрана.' : 'Ссылка на онлайн-урок сохранена.';
             $location .= '#meeting';
+        } elseif ($action === 'consent_record') {
+            $_SESSION['pupil_admin_notice'] = 'Подтверждение согласия сохранено.';
+            $location .= '#data-consent';
         } elseif ($action === 'learning_progress') {
             $_SESSION['pupil_admin_notice'] = 'Прогресс сохранён.';
             $location .= '#learning-progress';
@@ -470,8 +515,10 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         </div>
         <section class="panel">
             <h2>Новый ученик</h2>
+            <p>Перед созданием кабинета отправьте <a href="student-consent.html" target="_blank" rel="noopener">текст согласия на обработку персональных данных</a> и получите подтверждение.</p>
             <form method="post">
                 <?php pupil_form('create'); ?>
+                <?php pupil_consent_fields(); ?>
                 <label>Имя<input name="name" required></label>
                 <label>Логин<input name="login" required autocomplete="off"></label>
                 <label>Пароль<input name="password" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></label>
@@ -481,6 +528,23 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         </section>
     <?php else: ?>
         <p>Логин: <?=pe($selected['login'])?> · <?= $selected['blocked'] ? 'Доступ заблокирован' : 'Доступ открыт' ?></p>
+        <details class="panel settings" id="data-consent"<?= ($action ?? '') === 'consent_record' || $notice === 'Подтверждение согласия сохранено.' ? ' open' : '' ?>>
+            <summary>Согласие на обработку персональных данных</summary>
+            <p><a href="student-consent.html" target="_blank" rel="noopener">Открыть текст согласия</a></p>
+            <?php if (!empty($selected['data_consent'])): ?>
+                <?php $dataConsent = $selected['data_consent']; ?>
+                <p>Дата получения — <?=pe($dataConsent['received'])?>. Редакция текста — <?=pe($dataConsent['version'])?>.</p>
+                <p>Подтверждение — <?=pe($dataConsent['evidence'])?>.</p>
+            <?php else: ?>
+                <p>Подтверждение ещё не сохранено в карточке. Если согласие получено, внесите фактическую дату и место хранения ответа.</p>
+                <form method="post">
+                    <?php pupil_form('consent_record', $selectedId); ?>
+                    <?php pupil_consent_fields(); ?>
+                    <button>Сохранить подтверждение</button>
+                </form>
+            <?php endif; ?>
+        </details>
+
         <section class="panel" id="meeting">
             <h2>Подключение к онлайн-уроку</h2>
             <form method="post">
