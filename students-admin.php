@@ -390,6 +390,7 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?=pe($title)?></title>
     <link rel="stylesheet" href="css/admin.css?v=4">
+<link rel="stylesheet" href="css/legal.css?v=1">
 </head>
 <body>
 <main>
@@ -614,5 +615,6 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         </section>
     <?php endif; ?>
 </main>
+<footer class="legal-footer"><a href="privacy.html">Политика обработки персональных данных</a></footer>
 </body>
 </html>

@@ -119,6 +119,7 @@ function show_materials(array $materials): void { ?>
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/student.css?v=6">
+<link rel="stylesheet" href="css/legal.css?v=1">
 </head>
 <body class="student-page">
 <header class="student-header">
@@ -366,5 +367,6 @@ function show_materials(array $materials): void { ?>
         <?php endif; ?>
     <?php endif; ?>
 </main>
+<footer class="legal-footer"><a href="privacy.html">Политика обработки персональных данных</a></footer>
 </body>
 </html>
