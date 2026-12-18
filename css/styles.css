@@ -118,7 +118,7 @@ header{
 
 @media (max-width:1240px){
     .tabs{
-        position:fixed; inset:60px 0 0 0; z-index:40;
+        position:fixed; inset:var(--site-header-height, 60px) 0 0; z-index:40;
         flex-direction:column; background:var(--paper);
         padding:12px 8px; gap:2px;
         transform:translateX(100%);
@@ -130,7 +130,6 @@ header{
     .tabs li a{padding:14px 16px; font-size:15px; border-bottom:none; border-left:2px solid transparent;}
     .tabs li a.active{border-left-color:var(--accent); border-bottom-color:transparent;}
     .burger{display:block;}
-    .nav-cta{display:none;}
 }
 
 /* ---------------------------------------------------------------------

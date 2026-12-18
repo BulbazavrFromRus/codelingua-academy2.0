@@ -21,12 +21,40 @@
     --radius: 18px;
     --font-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --maxw: 1280px;
+    --site-header-height: 60px;
 }
 .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 15%,#d8e7fd 0,transparent 57%),radial-gradient(ellipse at 10% 100%,var(--blue-soft) 0,transparent 46%)}
 .hero-copy,.hero-visual{position:relative;animation:arrive .7s ease both}.hero-visual{animation-delay:.15s}.term{box-shadow:0 24px 65px #17243b25;border-radius:20px;overflow:hidden}.subject-tags{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.subject-tags a{border:1px solid var(--blue-border);border-radius:100px;padding:6px 14px;font-size:13px;font-weight:650;background:#ffffffa8}.btn,.nav-cta{border-radius:12px}.course-card,.review-card{border-radius:18px;transition:transform .25s,box-shadow .25s}.course-card:hover,.review-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #17243b18}.lesson-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}.lesson-gallery figure{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white}.lesson-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover}.lesson-gallery figcaption{padding:14px}.hero h1{letter-spacing:-.055em}@keyframes arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.student-entry{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;padding:8px;white-space:nowrap}@media(max-width:600px){.student-entry{font-size:12px;white-space:normal;line-height:1.2}}
+.header-actions { display: flex; flex: none; align-items: center; gap: 8px; }
+.header-actions > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.student-entry {
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+}
+.student-entry:hover { background: var(--accent-hover); }
+.header-actions .nav-cta {
+    border: 1px solid var(--blue-border);
+    background: var(--paper-raise);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 14px;
+}
+.header-actions .nav-cta:hover { background: var(--blue-soft); border-color: var(--accent); }
 
-html { scroll-padding-top: 76px; }
+html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 
 .visually-hidden,
 .skip-link:not(:focus) {
@@ -121,18 +149,41 @@ html { scroll-padding-top: 76px; }
 }
 
 @media (min-width: 1241px) {
-    .nav-inner { gap: 8px; padding-inline: 14px; }
+    :root { --site-header-height: 72px; }
+    #siteHeader { background: var(--paper-raise); }
+    .nav-inner { height: var(--site-header-height); gap: 12px; padding-inline: 16px; }
     .tabs { align-items: center; }
     .tabs li a { padding-inline: 5px; font-size: 11px; }
+    .header-actions { gap: 10px; padding-left: 12px; border-left: 1px solid var(--line); }
+    .header-actions > a { min-height: 46px; }
 }
 
 @media (max-width: 1240px) {
     .tabs:not(.open) { visibility: hidden; }
+    .nav-inner > nav { position: absolute; }
+    .header-actions { margin-left: auto; }
+    .burger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 6px 9px;
+        border: 1px solid var(--blue-border);
+        border-radius: 10px;
+        background: var(--paper-raise);
+        font: 650 .85rem/1.2 var(--font-serif);
+    }
+    .burger svg { width: 20px; height: 20px; }
 }
 
 @media (max-width: 600px) {
     .nav-inner { gap: 8px; padding-inline: 12px; }
     .logo { font-size: clamp(11px, 3.4vw, 15px); }
+    .header-actions .nav-cta, .burger span { display: none; }
+    .header-actions > a { padding-inline: 9px; }
+    .student-entry { font-size: 14px; }
     .hero-ctas .btn { width: 100%; text-align: center; }
 }
 
