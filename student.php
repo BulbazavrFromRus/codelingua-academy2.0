@@ -367,28 +367,31 @@ function show_materials(array $materials): void { ?>
                 <button class="student-button student-button--outline">Закрыть</button>
             </form>
             <p class="student-kicker">Английский · A2</p>
-            <h2 id="speaking-title">A Bug in the Game</h2>
-            <p>Ты тестировал игру, и что-то пошло не так. Расскажи об этом напарнику по команде.</p>
+            <h2 id="speaking-title">Свободный разговор</h2>
+            <p>Задай вопрос или начни разговор на любую тему. Помощник отвечает по-английски.</p>
             <ol id="speaking-log" class="student-speaking-log" aria-label="Диалог" role="log"></ol>
             <div class="student-speaking-actions">
-                <button type="button" class="student-button student-button--outline" id="speaking-replay">Прослушать вопрос</button>
+                <button type="button" class="student-button student-button--outline" id="speaking-replay" disabled>Прослушать ответ</button>
                 <button type="button" class="student-button student-button--outline" id="speaking-mic" hidden>Ответить голосом</button>
                 <button type="button" class="student-button student-button--outline" id="speaking-install" hidden>Включить распознавание</button>
             </div>
+            <p id="speaking-voice" class="student-muted"></p>
+            <p id="speaking-model-status" role="status"></p>
+            <button type="button" class="student-button student-button--primary" id="speaking-start">Подключить ИИ</button>
             <p id="speaking-status" class="student-muted" role="status"></p>
-            <form id="speaking-form">
-                <label for="speaking-answer">Твой ответ на английском</label>
+            <form id="speaking-form" hidden>
+                <label for="speaking-answer">Твоё сообщение</label>
                 <textarea id="speaking-answer" rows="2" maxlength="400" lang="en" required></textarea>
-                <button class="student-button student-button--primary">Ответить</button>
+                <button type="submit" class="student-button student-button--primary">Отправить</button>
+                <button type="button" class="student-button student-button--outline" id="speaking-finish" disabled>Завершить и получить разбор</button>
             </form>
             <section id="speaking-review" hidden aria-labelledby="speaking-review-title">
                 <h3 id="speaking-review-title" tabindex="-1">Разбор ответов</h3>
-                <ul id="speaking-feedback"></ul>
                 <p id="speaking-ai" aria-live="polite"></p>
                 <button type="button" class="student-button student-button--primary" id="speaking-restart">Попробовать ещё раз</button>
             </section>
         </dialog>
-        <script src="js/student-speaking.js?v=1" defer></script>
+        <script src="js/student-speaking.js?v=2" defer></script>
         <?php $files = lesson_files($pupil); ?>
         <?php if ($files): ?>
             <h2 class="student-section-title">Общие материалы</h2>
