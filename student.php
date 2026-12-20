@@ -118,7 +118,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css?v=6">
+    <link rel="stylesheet" href="css/student.css?v=7">
 <link rel="stylesheet" href="css/legal.css?v=1">
 </head>
 <body class="student-page">
@@ -211,6 +211,7 @@ function show_materials(array $materials): void { ?>
                 <?php elseif ($meetingUrl === ''): ?>
                     <p>Здесь появятся уроки и материалы от преподавателя.</p>
                 <?php endif; ?>
+                <button type="button" class="student-button student-button--mint" id="open-speaking">Поговорить с ИИ</button>
             </div>
             <?php
             $progress = $pupil['learning_progress'] ?? [];
@@ -361,6 +362,33 @@ function show_materials(array $materials): void { ?>
                 <p class="student-muted">Когда преподаватель назначит урок, его можно будет открыть здесь.</p>
             </section>
         <?php endif; ?>
+        <dialog class="student-speaking" id="speaking-lab" aria-labelledby="speaking-title">
+            <form method="dialog" class="student-speaking-close">
+                <button class="student-button student-button--outline">Закрыть</button>
+            </form>
+            <p class="student-kicker">Английский · A2</p>
+            <h2 id="speaking-title">A Bug in the Game</h2>
+            <p>Ты тестировал игру, и что-то пошло не так. Расскажи об этом напарнику по команде.</p>
+            <ol id="speaking-log" class="student-speaking-log" aria-label="Диалог" role="log"></ol>
+            <div class="student-speaking-actions">
+                <button type="button" class="student-button student-button--outline" id="speaking-replay">Прослушать вопрос</button>
+                <button type="button" class="student-button student-button--outline" id="speaking-mic" hidden>Ответить голосом</button>
+                <button type="button" class="student-button student-button--outline" id="speaking-install" hidden>Включить распознавание</button>
+            </div>
+            <p id="speaking-status" class="student-muted" role="status"></p>
+            <form id="speaking-form">
+                <label for="speaking-answer">Твой ответ на английском</label>
+                <textarea id="speaking-answer" rows="2" maxlength="400" lang="en" required></textarea>
+                <button class="student-button student-button--primary">Ответить</button>
+            </form>
+            <section id="speaking-review" hidden aria-labelledby="speaking-review-title">
+                <h3 id="speaking-review-title" tabindex="-1">Разбор ответов</h3>
+                <ul id="speaking-feedback"></ul>
+                <p id="speaking-ai" aria-live="polite"></p>
+                <button type="button" class="student-button student-button--primary" id="speaking-restart">Попробовать ещё раз</button>
+            </section>
+        </dialog>
+        <script src="js/student-speaking.js?v=1" defer></script>
         <?php $files = lesson_files($pupil); ?>
         <?php if ($files): ?>
             <h2 class="student-section-title">Общие материалы</h2>

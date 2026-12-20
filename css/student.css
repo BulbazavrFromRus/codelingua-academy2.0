@@ -342,3 +342,29 @@
 .student-progress details { margin-top: 9px; color: #e1e9ff; }
 .student-progress summary { color: #e1e9ff; cursor: pointer; font-weight: 650; }
 .student-progress ul { max-height: 10rem; overflow: auto; margin: 7px 0 0; padding-inline-start: 1.3em; }
+
+.student-speaking {
+    width: min(650px, calc(100% - 24px));
+    max-height: 90dvh;
+    padding: clamp(16px, 4vw, 30px);
+    border: 1px solid #d5def0;
+    border-radius: 20px;
+    color: #162645;
+    background: #fff;
+}
+.student-speaking::backdrop { background: rgb(13 27 52 / 65%); }
+.student-speaking-close { display: flex; justify-content: flex-end; }
+.student-speaking-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.student-speaking-log { padding-left: 1.5rem; overflow-wrap: anywhere; }
+.student-speaking-log li { margin-block: 8px; }
+.student-speaking textarea {
+    display: block;
+    width: 100%;
+    margin: 6px 0 12px;
+    padding: 10px;
+    font: inherit;
+    border: 1px solid #8295b8;
+    border-radius: 8px;
+}
+.student-speaking [hidden] { display: none; }
+#speaking-ai { white-space: pre-line; overflow-wrap: anywhere; }
