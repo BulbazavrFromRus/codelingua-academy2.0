@@ -3,10 +3,6 @@ require __DIR__.'/lesson-materials.php';
 pupil_session();
 
 $csrf = $_SESSION['student_csrf'] ??= bin2hex(random_bytes(32));
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['speaking'])) {
-    require __DIR__.'/student-speaking.php';
-    speaking_handle($csrf);
-}
 $error = '';
 $homeworkError = '';
 $homeworkErrorId = '';
@@ -122,7 +118,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css?v=7">
+    <link rel="stylesheet" href="css/student.css?v=6">
 <link rel="stylesheet" href="css/legal.css?v=1">
 </head>
 <body class="student-page">
@@ -215,7 +211,6 @@ function show_materials(array $materials): void { ?>
                 <?php elseif ($meetingUrl === ''): ?>
                     <p>Здесь появятся уроки и материалы от преподавателя.</p>
                 <?php endif; ?>
-                <button type="button" class="student-button student-button--mint" id="open-speaking">Поговорить с ИИ</button>
             </div>
             <?php
             $progress = $pupil['learning_progress'] ?? [];
@@ -366,41 +361,6 @@ function show_materials(array $materials): void { ?>
                 <p class="student-muted">Когда преподаватель назначит урок, его можно будет открыть здесь.</p>
             </section>
         <?php endif; ?>
-        <?php require_once __DIR__.'/student-speaking.php'; ?>
-        <?php $speakingReady = speaking_config() !== null; ?>
-        <dialog data-server-ready="<?= $speakingReady ? '1' : '0' ?>" data-csrf="<?=pe($csrf)?>" class="student-speaking" id="speaking-lab" aria-labelledby="speaking-title">
-            <form method="dialog" class="student-speaking-close">
-                <button class="student-button student-button--outline">Закрыть</button>
-            </form>
-            <p class="student-kicker">Английский · A2</p>
-            <h2 id="speaking-title">Свободный разговор</h2>
-            <p>Задай вопрос или начни разговор на любую тему. Помощник отвечает по-английски.</p>
-            <ol id="speaking-log" class="student-speaking-log" aria-label="Диалог" role="log"></ol>
-            <div class="student-speaking-actions">
-                <button type="button" class="student-button student-button--outline" id="speaking-replay" disabled>Прослушать ответ</button>
-                <button type="button" class="student-button student-button--outline" id="speaking-mic" hidden>Ответить голосом</button>
-                <button type="button" class="student-button student-button--outline" id="speaking-install" hidden>Включить распознавание</button>
-                <label id="speaking-language-label" hidden>Язык микрофона <select id="speaking-language"><option value="en">English</option><option value="ru">Русский</option></select></label>
-            </div>
-            <audio id="speaking-audio" controls playsinline preload="none" hidden></audio>
-            <p id="speaking-voice" class="student-muted"></p>
-            <p id="speaking-model-status" role="status"></p>
-            <button type="button" class="student-button student-button--primary" id="speaking-start"><?= $speakingReady ? 'Начать разговор' : 'Подключить ИИ' ?></button>
-            <p id="speaking-status" class="student-muted" role="status"></p>
-            <form id="speaking-form" hidden>
-                <label for="speaking-answer">Твоё сообщение</label>
-                <textarea id="speaking-answer" rows="2" maxlength="400" lang="en" required></textarea>
-                <button type="submit" class="student-button student-button--primary">Отправить</button>
-                <button type="button" class="student-button student-button--outline" id="speaking-finish" disabled>Завершить и получить разбор</button>
-            </form>
-            <section id="speaking-review" hidden aria-labelledby="speaking-review-title">
-                <h3 id="speaking-review-title" tabindex="-1">Разбор ответов</h3>
-                <p id="speaking-ai" aria-live="polite"></p>
-                <button type="button" class="student-button student-button--primary" id="speaking-restart">Попробовать ещё раз</button>
-            </section>
-        </dialog>
-        <script src="js/student-speaking.js?v=3" defer></script>
-        <script src="js/student-speaking-server.js?v=1" defer></script>
         <?php $files = lesson_files($pupil); ?>
         <?php if ($files): ?>
             <h2 class="student-section-title">Общие материалы</h2>
