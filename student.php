@@ -3,6 +3,10 @@ require __DIR__.'/lesson-materials.php';
 pupil_session();
 
 $csrf = $_SESSION['student_csrf'] ??= bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['speaking'])) {
+    require __DIR__.'/student-speaking.php';
+    speaking_handle($csrf);
+}
 $error = '';
 $homeworkError = '';
 $homeworkErrorId = '';
@@ -362,7 +366,9 @@ function show_materials(array $materials): void { ?>
                 <p class="student-muted">Когда преподаватель назначит урок, его можно будет открыть здесь.</p>
             </section>
         <?php endif; ?>
-        <dialog class="student-speaking" id="speaking-lab" aria-labelledby="speaking-title">
+        <?php require_once __DIR__.'/student-speaking.php'; ?>
+        <?php $speakingReady = speaking_config() !== null; ?>
+        <dialog data-server-ready="<?= $speakingReady ? '1' : '0' ?>" data-csrf="<?=pe($csrf)?>" class="student-speaking" id="speaking-lab" aria-labelledby="speaking-title">
             <form method="dialog" class="student-speaking-close">
                 <button class="student-button student-button--outline">Закрыть</button>
             </form>
@@ -374,10 +380,12 @@ function show_materials(array $materials): void { ?>
                 <button type="button" class="student-button student-button--outline" id="speaking-replay" disabled>Прослушать ответ</button>
                 <button type="button" class="student-button student-button--outline" id="speaking-mic" hidden>Ответить голосом</button>
                 <button type="button" class="student-button student-button--outline" id="speaking-install" hidden>Включить распознавание</button>
+                <label id="speaking-language-label" hidden>Язык микрофона <select id="speaking-language"><option value="en">English</option><option value="ru">Русский</option></select></label>
             </div>
+            <audio id="speaking-audio" controls playsinline preload="none" hidden></audio>
             <p id="speaking-voice" class="student-muted"></p>
             <p id="speaking-model-status" role="status"></p>
-            <button type="button" class="student-button student-button--primary" id="speaking-start">Подключить ИИ</button>
+            <button type="button" class="student-button student-button--primary" id="speaking-start"><?= $speakingReady ? 'Начать разговор' : 'Подключить ИИ' ?></button>
             <p id="speaking-status" class="student-muted" role="status"></p>
             <form id="speaking-form" hidden>
                 <label for="speaking-answer">Твоё сообщение</label>
@@ -391,7 +399,8 @@ function show_materials(array $materials): void { ?>
                 <button type="button" class="student-button student-button--primary" id="speaking-restart">Попробовать ещё раз</button>
             </section>
         </dialog>
-        <script src="js/student-speaking.js?v=2" defer></script>
+        <script src="js/student-speaking.js?v=3" defer></script>
+        <script src="js/student-speaking-server.js?v=1" defer></script>
         <?php $files = lesson_files($pupil); ?>
         <?php if ($files): ?>
             <h2 class="student-section-title">Общие материалы</h2>

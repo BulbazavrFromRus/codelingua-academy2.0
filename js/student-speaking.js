@@ -3,6 +3,7 @@
 
     const get = id => document.getElementById(id);
     const dialog = get('speaking-lab');
+    if (dialog.dataset.serverReady === '1') return;
     const form = get('speaking-form');
     const answer = get('speaking-answer');
     const log = get('speaking-log');
