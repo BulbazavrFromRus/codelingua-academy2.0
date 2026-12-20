@@ -235,7 +235,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('Вставьте полную ссылку, начинающуюся с https://.');
                 }
             }
-            edit_pupils(static function (array &$pupils) use ($selectedId, $meetingUrl) {
+            $meetingStart = isset($_POST['meeting_start']) ? trim((string)$_POST['meeting_start']) : null;
+            $meetingTitle = isset($_POST['meeting_title']) ? trim((string)$_POST['meeting_title']) : null;
+            if ($meetingStart !== null && $meetingStart !== '' && !lesson_start($meetingStart)) {
+                throw new RuntimeException('Укажите корректные дату и время урока.');
+            }
+            if ($meetingTitle !== null && mb_strlen($meetingTitle) > 120) {
+                throw new RuntimeException('Тема урока должна быть не длиннее 120 символов.');
+            }
+            edit_pupils(static function (array &$pupils) use ($selectedId, $meetingUrl, $meetingStart, $meetingTitle) {
                 if (!isset($pupils[$selectedId])) {
                     throw new RuntimeException('Ученик не найден.');
                 }
@@ -243,6 +251,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     unset($pupils[$selectedId]['meeting_url']);
                 } else {
                     $pupils[$selectedId]['meeting_url'] = $meetingUrl;
+                }
+                foreach (['meeting_start' => $meetingStart, 'meeting_title' => $meetingTitle] as $field => $value) {
+                    if ($value === '') {
+                        unset($pupils[$selectedId][$field]);
+                    } elseif ($value !== null) {
+                        $pupils[$selectedId][$field] = $value;
+                    }
                 }
             });
         } elseif ($action === 'homework_review') {
@@ -361,7 +376,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             : 'Изменения сохранены.';
         $location = 'students-admin.php?pupil='.rawurlencode($selectedId);
         if ($action === 'meeting_url') {
-            $_SESSION['pupil_admin_notice'] = $meetingUrl === '' ? 'Ссылка на онлайн-урок убрана.' : 'Ссылка на онлайн-урок сохранена.';
+            $_SESSION['pupil_admin_notice'] = 'Ближайший урок сохранён.';
             $location .= '#meeting';
         } elseif ($action === 'pupil_name') {
             $_SESSION['pupil_admin_notice'] = 'Имя и фамилия сохранены.';
@@ -570,15 +585,21 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         </details>
 
         <section class="panel" id="meeting">
-            <h2>Подключение к онлайн-уроку</h2>
+            <h2>Ближайший урок</h2>
             <form method="post">
                 <?php pupil_form('meeting_url', $selectedId); ?>
+                <label>Тема урока
+                    <input type="text" name="meeting_title" maxlength="120" value="<?=pe($selected['meeting_title'] ?? '')?>">
+                </label>
+                <label>Дата и время (МСК)
+                    <input type="datetime-local" name="meeting_start" value="<?=pe($selected['meeting_start'] ?? '')?>">
+                </label>
                 <label>Ссылка для подключения
                     <input type="url" name="meeting_url" inputmode="url" maxlength="2000"
                            placeholder="https://meet.google.com/…" value="<?=pe($selected['meeting_url'] ?? '')?>">
                 </label>
-                <p class="hint">Ссылка появится вверху кабинета этого ученика. Чтобы убрать её, очистите поле и сохраните.</p>
-                <button>Сохранить ссылку</button>
+                <p class="hint">Тема, дата и ссылка появятся в начале кабинета ученика. Все поля можно оставлять пустыми.</p>
+                <button>Сохранить урок</button>
             </form>
         </section>
 

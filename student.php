@@ -118,7 +118,7 @@ function show_materials(array $materials): void { ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/student.css?v=6">
+    <link rel="stylesheet" href="css/student.css?v=7">
 <link rel="stylesheet" href="css/legal.css?v=1">
 </head>
 <body class="student-page">
@@ -196,21 +196,62 @@ function show_materials(array $materials): void { ?>
             <a class="student-button student-button--primary" href="student.php">К списку уроков</a>
         </section>
     <?php else: ?>
-        <?php $lessons = array_reverse(array_filter($pupil['materials'], 'is_lesson')); ?>
-        <section class="student-hero">
+        <?php
+        $lessons = array_reverse(array_filter($pupil['materials'], 'is_lesson'));
+        $meetingUrl = $pupil['meeting_url'] ?? '';
+        $meetingTitle = $pupil['meeting_title'] ?? '';
+        $meetingStart = lesson_start($pupil['meeting_start'] ?? '');
+        $meetingIsPast = $meetingStart && $meetingStart < new DateTimeImmutable('now');
+        $homework = $pupil['homework'] ?? [];
+        $toSubmit = homework_to_submit($homework);
+        $nextAssignmentId = array_key_first($toSubmit);
+        $nextAssignment = $toSubmit[$nextAssignmentId] ?? null;
+        $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow'));
+        ?>
+        <section class="student-hero student-hero--dashboard">
             <div class="student-hero-copy">
                 <p class="student-kicker">Кабинет ученика</p>
                 <h1>Привет, <?=pe($pupil['name'])?>!</h1>
-                <?php $meetingUrl = $pupil['meeting_url'] ?? ''; ?>
-                <?php if ($meetingUrl !== ''): ?>
-                    <a class="student-button student-button--mint" href="<?=pe($meetingUrl)?>" target="_blank" rel="noopener noreferrer">Подключиться к уроку <span aria-hidden="true">↗</span></a>
-                <?php endif; ?>
-                <?php if ($lessons): ?>
-                    <p>Последний добавленный урок<br><strong><?=pe($lessons[0]['title'])?></strong></p>
-                    <a class="student-button <?= $meetingUrl !== '' ? 'student-button--meeting-secondary' : 'student-button--mint' ?>" href="<?=pe(student_lesson_url($lessons[0]))?>">Открыть урок <span aria-hidden="true">→</span></a>
-                <?php elseif ($meetingUrl === ''): ?>
-                    <p>Здесь появятся уроки и материалы от преподавателя.</p>
-                <?php endif; ?>
+            </div>
+            <div class="student-dashboard-overview">
+                <section class="student-dashboard-panel">
+                    <h2>Ближайший урок</h2>
+                    <?php if (!$meetingIsPast && ($meetingStart || $meetingUrl !== '' || $meetingTitle !== '')): ?>
+                        <?php if ($meetingTitle !== ''): ?><p><strong><?=pe($meetingTitle)?></strong></p><?php endif; ?>
+                        <?php if ($meetingStart): ?>
+                            <p><time datetime="<?=pe($meetingStart->format(DATE_ATOM))?>"><?=pe($meetingStart->format('d.m.Y · H:i'))?></time> МСК</p>
+                        <?php else: ?>
+                            <p>Время уточнит преподаватель.</p>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <p>Следующий урок пока не назначен.</p>
+                    <?php endif; ?>
+                    <?php if ($meetingUrl !== ''): ?>
+                        <a class="student-button student-button--mint" href="<?=pe($meetingUrl)?>" target="_blank" rel="noopener noreferrer">Подключиться к уроку <span aria-hidden="true">↗</span></a>
+                    <?php endif; ?>
+                    <?php if ($lessons): ?>
+                        <a class="student-dashboard-link" href="<?=pe(student_lesson_url($lessons[0]))?>">Последний добавленный материал <span aria-hidden="true">→</span></a>
+                    <?php endif; ?>
+                </section>
+                <section class="student-dashboard-panel">
+                    <h2>Что нужно сдать</h2>
+                    <?php if ($nextAssignment): ?>
+                        <p>
+                            <?php if ($nextAssignment['due_date'] < $today->format('Y-m-d')): ?><strong>Срок прошёл.</strong> <?php endif; ?>
+                            Сдать до <time datetime="<?=pe($nextAssignment['due_date'])?>"><?=pe(homework_date($nextAssignment))?></time>
+                        </p>
+                        <?php if (homework_status($nextAssignment['submission'] ?? null) === 'returned'): ?>
+                            <p><strong>На доработку</strong></p>
+                        <?php endif; ?>
+                        <p class="student-dashboard-excerpt"><?=pe($nextAssignment['instructions'])?></p>
+                        <a class="student-button student-button--mint" href="#homework-<?=pe($nextAssignmentId)?>">Открыть задание <span aria-hidden="true">→</span></a>
+                        <?php if (count($toSubmit) > 1): ?>
+                            <a class="student-dashboard-link" href="#student-homework-list">Всего к сдаче · <?=count($toSubmit)?></a>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <p>Сейчас нет заданий, которые нужно сдать.</p>
+                    <?php endif; ?>
+                </section>
             </div>
             <?php
             $progress = $pupil['learning_progress'] ?? [];
@@ -248,12 +289,12 @@ function show_materials(array $materials): void { ?>
                 <?php endif; ?>
             </div>
         </section>
-        <h2 class="student-section-title">Домашние задания</h2>
+        <h2 class="student-section-title" id="student-homework-list">Домашние задания</h2>
         <?php if ($notice !== ''): ?><p role="status"><?=pe($notice)?></p><?php endif; ?>
         <?php if ($error !== ''): ?><p class="error" role="alert"><?=pe($error)?></p><?php endif; ?>
         <?php if ($homeworkError !== ''): ?><p class="error" role="alert"><?=pe($homeworkError)?></p><?php endif; ?>
         <?php
-        $homework = array_reverse($pupil['homework'] ?? []);
+        $homework = array_reverse($homework, true);
         $reviewsByAssignment = [];
         foreach ($pupil['homework_review_history'] ?? [] as $revision => $review) {
             $reviewsByAssignment[$review['assignment_id']][$revision] = $review;

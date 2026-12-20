@@ -7,6 +7,18 @@ function pe($s): string {return htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBST
 function current_pupil(): ?array {$id=$_SESSION['pupil']??'';$p=pupils()[$id]??null;return $p&&!$p['blocked']&&hash_equals($p['version'],$_SESSION['pupil_version']??'')?$p:null;}
 function pupil_password(): string {$p=(string)($_POST['password']??'');if(strlen($p)<12||strlen($p)>72)throw new RuntimeException('Пароль: от 12 до 72 байт.');return password_hash($p,PASSWORD_DEFAULT);}
 
+function lesson_start(string $value): ?DateTimeImmutable {
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value, new DateTimeZone('Europe/Moscow'));
+    return $date && $date->format('Y-m-d\TH:i') === $value ? $date : null;
+}
+
+function homework_to_submit(array $assignments): array {
+    $remaining = array_filter($assignments, static fn(array $assignment): bool =>
+        in_array(homework_status($assignment['submission'] ?? null), ['unsubmitted', 'returned'], true));
+    uasort($remaining, static fn(array $a, array $b): int => $a['due_date'] <=> $b['due_date']);
+    return $remaining;
+}
+
 function homework_date(array $assignment): string {
     return (new DateTimeImmutable($assignment['due_date']))->format('d.m.Y');
 }
