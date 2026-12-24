@@ -99,3 +99,42 @@ function homework_review_history(array $pupils, string $filter): array {
     usort($rows, static fn(array $a, array $b) => ($b['reviewed_at'] ?? 0) <=> ($a['reviewed_at'] ?? 0));
     return $rows;
 }
+
+const HOMEWORK_POINTS = 10;
+const FREE_LESSON_POINTS = 120;
+
+function award_homework_points(array &$pupil, string $assignmentId): void {
+    if (isset($pupil['homework_points'][$assignmentId])) {
+        return;
+    }
+    $assignment = $pupil['homework'][$assignmentId];
+    $first = (int)($assignment['submission']['submitted_at'] ?? 0);
+    foreach ($assignment['attempts'] ?? [] as $attempt) {
+        $sent = (int)($attempt['submitted_at'] ?? 0);
+        if ($sent > 0 && ($first === 0 || $sent < $first)) {
+            $first = $sent;
+        }
+    }
+    if ($first > 0 && (new DateTimeImmutable('@'.$first))->setTimezone(new DateTimeZone('Europe/Moscow'))->format('Y-m-d') <= $assignment['due_date']) {
+        $pupil['homework_points'][$assignmentId] = HOMEWORK_POINTS;
+    }
+}
+
+function pupil_points_balance(array $pupil): int {
+    $spent = 0;
+    foreach ($pupil['free_lesson_requests'] ?? [] as $request) {
+        if ($request['status'] === 'confirmed') {
+            $spent += $request['points'];
+        }
+    }
+    return array_sum($pupil['homework_points'] ?? []) - $spent;
+}
+
+function pending_free_lesson(array $pupil): ?string {
+    foreach ($pupil['free_lesson_requests'] ?? [] as $id => $request) {
+        if ($request['status'] === 'pending') {
+            return $id;
+        }
+    }
+    return null;
+}
