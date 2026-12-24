@@ -30,4 +30,55 @@
         snow.append(flake);
     }
     document.body.append(snow);
+
+    const block = document.querySelector('.hero-grid, .student-hero--dashboard, .student-hero--login');
+    if (!block) return;
+
+    const drift = document.createElement('button');
+    drift.type = 'button';
+    drift.className = 'new-year-drift';
+    drift.setAttribute('aria-label', 'Смахнуть снег');
+    const hint = document.createElement('span');
+    hint.textContent = 'Смахни снег ❄';
+    drift.append(hint);
+    const pile = document.createElement('span');
+    pile.className = 'new-year-pile';
+    pile.setAttribute('aria-hidden', 'true');
+    drift.append(pile);
+    block.append(drift);
+
+    const cells = Array.from({ length: 24 }, (_, i) => {
+        const cell = document.createElement('span');
+        cell.style.height = (9 + i * 7 % 13) + 'px';
+        pile.append(cell);
+        return cell;
+    });
+    let last = null;
+    function sweep(event) {
+        if (event.pointerType === 'touch' && event.buttons === 0) return;
+        const bounds = drift.getBoundingClientRect();
+        const index = Math.max(0, Math.min(cells.length - 1,
+            Math.floor((event.clientX - bounds.left) / bounds.width * cells.length)));
+        const from = Math.max(0, Math.min(index, last ?? index) - 1);
+        const to = Math.min(cells.length - 1, Math.max(index, last ?? index) + 1);
+        for (let i = from; i <= to; i++) cells[i].style.height = '0px';
+        last = index;
+    }
+
+    drift.addEventListener('pointermove', sweep);
+    for (const event of ['pointerleave', 'pointerup', 'pointercancel']) {
+        drift.addEventListener(event, () => { last = null; });
+    }
+    drift.addEventListener('click', event => {
+        // Keyboard activation (or a plain tap) clears the whole drift.
+        if (event.detail === 0 || event.pointerType !== 'mouse') {
+            cells.forEach(cell => { cell.style.height = '0px'; });
+        }
+    });
+    window.setInterval(() => {
+        const cell = cells[Math.floor(Math.random() * cells.length)];
+        const height = parseFloat(cell.style.height);
+        cell.style.height = Math.min(24, height + 4) + 'px';
+    }, 420);
+
 })();

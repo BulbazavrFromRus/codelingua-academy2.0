@@ -143,8 +143,8 @@ function show_materials(array $materials): void { ?>
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/student.css?v=7">
-    <link rel="stylesheet" href="css/new-year.css?v=2">
-    <script src="js/new-year.js?v=3" defer></script>
+    <link rel="stylesheet" href="css/new-year.css?v=3">
+    <script src="js/new-year.js?v=4" defer></script>
 </head>
 <body class="student-page">
 <header class="student-header">
