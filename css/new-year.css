@@ -1,0 +1,48 @@
+.new-year-greeting {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0;
+    padding: 8px 16px;
+    background: linear-gradient(110deg, #123f39, #142949 48%, #652c45);
+    color: #fff;
+    text-align: center;
+    font: 700 .9rem/1.5 system-ui, sans-serif;
+    border-bottom: 1px solid #d5ab73;
+}
+.new-year-message { position: relative; }
+.new-year-message span { margin-inline: 5px; color: #bbdef9; }
+.new-year-snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.new-year-snow span {
+    position: absolute;
+    left: var(--flake-x);
+    top: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #dcefff;
+    opacity: .7;
+    animation: new-year-fall var(--flake-duration) var(--flake-delay) linear infinite;
+}
+.new-year-snow span:nth-child(3n) { width: 2px; height: 2px; opacity: .45; }
+@keyframes new-year-fall {
+    from { transform: translate(0, -6px); }
+    to { transform: translate(14px, 42px); }
+}
+.new-year .hero {
+    background-image:
+        radial-gradient(ellipse at 86% 15%, #cadcf7 0%, transparent 58%),
+        radial-gradient(ellipse at 12% 95%, #d7eee6 0%, transparent 62%);
+}
+.new-year .student-hero {
+    background:
+        radial-gradient(ellipse at 100% 0, #3f5082, transparent 70%),
+        linear-gradient(125deg, #142b41, #1d4843);
+}
+@media (prefers-reduced-motion: reduce) {
+    .new-year-snow { display: none; }
+}
