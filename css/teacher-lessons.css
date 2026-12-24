@@ -145,3 +145,28 @@
     outline: 3px solid #244b94;
     outline-offset: 3px;
 }
+
+.lesson-shop-video {
+    margin: 0;
+    padding: 14px;
+    background: #eaf1fd;
+    border: 1px solid #b5cbed;
+    border-radius: 16px;
+}
+
+.lesson-shop-video video {
+    display: block;
+    width: min(100%, 290px);
+    height: auto;
+    aspect-ratio: 9 / 16;
+    margin-inline: auto;
+    border-radius: 10px;
+    background: #142346;
+}
+
+.lesson-shop-video figcaption {
+    margin-top: 12px;
+    color: #152840;
+    text-align: center;
+    line-height: 1.5;
+}
