@@ -1,0 +1,74 @@
+.new-year-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+.new-year-snow span {
+    position: absolute;
+    top: -24px;
+    left: var(--flake-x);
+    color: #fff;
+    font: 700 var(--flake-size)/1 system-ui, sans-serif;
+    opacity: .73;
+    text-shadow: 0 1px 3px #41628e;
+    animation: new-year-fall var(--flake-duration) var(--flake-delay) linear infinite;
+}
+@keyframes new-year-fall {
+    from { transform: translate3d(0, 0, 0) rotate(0); }
+    to { transform: translate3d(var(--flake-drift), calc(100vh + 36px), 0) rotate(170deg); }
+}
+.new-year .hero {
+    background-image:
+        radial-gradient(ellipse at 86% 15%, #cadcf7 0%, transparent 58%),
+        radial-gradient(ellipse at 12% 95%, #d7eee6 0%, transparent 62%);
+}
+.new-year .student-hero {
+    background:
+        radial-gradient(ellipse at 100% 0, #3f5082, transparent 70%),
+        linear-gradient(125deg, #142b41, #1d4843);
+}
+.new-year-scene {
+    position: relative;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(8px, 3vw, 22px);
+    min-height: 106px;
+    padding: 8px 18px 4px;
+    border-radius: 18px;
+    background:
+        repeating-linear-gradient(90deg, #f8c573 0 4px, transparent 4px 24px, #d56c7e 24px 28px, transparent 28px 48px) top / 100% 3px no-repeat,
+        radial-gradient(ellipse at 50% 100%, #f2f8ff 0 21%, #d4e5f5 48%, #b4cde8 100%);
+}
+.new-year-tree {
+    isolation: isolate;
+    position: relative;
+    width: 68px;
+    height: 83px;
+    flex-shrink: 0;
+    background: linear-gradient(#79543d, #79543d) center bottom / 11px 20px no-repeat;
+}
+.new-year-tree::before {
+    content: "";
+    position: absolute;
+    inset: 10px 0 10px;
+    background:
+        radial-gradient(circle at 39% 60%, #ed7585 0 3px, transparent 4px),
+        radial-gradient(circle at 64% 77%, #f9d27f 0 3px, transparent 4px),
+        radial-gradient(circle at 54% 36%, #f9d27f 0 2px, transparent 3px),
+        linear-gradient(125deg, #409c6b, #165040);
+    clip-path: polygon(50% 0, 73% 37%, 64% 37%, 85% 63%, 73% 63%, 100% 100%, 0 100%, 26% 63%, 15% 63%, 36% 37%, 27% 37%);
+}
+.new-year-tree span { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); color: #9a570c; font-size: 23px; }
+.new-year-santa { font-size: clamp(45px, 6vw, 65px); line-height: 1.1; }
+.new-year-gift { font-size: 28px; line-height: 1.15; }
+@media (max-width: 600px) {
+    .new-year-snow span:nth-child(even) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .new-year-snow { display: none; }
+}
