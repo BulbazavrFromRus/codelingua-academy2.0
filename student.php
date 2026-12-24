@@ -119,7 +119,6 @@ function show_materials(array $materials): void { ?>
     <title><?= $lesson ? pe($lesson['title']).' · ' : '' ?>Кабинет ученика</title>
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/student.css?v=7">
-<link rel="stylesheet" href="css/legal.css?v=1">
 </head>
 <body class="student-page">
 <header class="student-header">
@@ -163,7 +162,6 @@ function show_materials(array $materials): void { ?>
                     <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
                     <button class="student-button student-button--primary">Войти</button>
                 </form>
-                <p class="student-muted"><a href="student-consent.html">Согласие на обработку данных для учебного кабинета</a></p>
                 <p class="student-muted">Нет доступа? Обратитесь к преподавателю.</p>
             </section>
         </div>
