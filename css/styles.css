@@ -188,16 +188,38 @@ header{
 
 .hero-ctas{display:flex; gap:12px; flex-wrap:wrap;}
 
-.hero-wheel-link{
-    display:inline-flex; align-items:center; gap:10px;
-    margin-top:26px;
-    font-family:var(--font-mono); font-size:13px; font-weight:500;
-    color:var(--accent); text-decoration:none;
-    border-bottom:1px solid transparent;
-    transition:border-color .15s ease;
+.hero-wheel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border: 1px solid #b1c6e8;
+    border-radius: 14px;
+    background: #e7effe;
+    color: #173a72;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease;
 }
-.hero-wheel-link:hover{border-bottom-color:var(--accent);}
-.hero-wheel-spark{font-size:15px;}
+.hero-wheel-link:hover { background: #dce9ff; border-color: #698dc4; }
+.hero-wheel-link:focus-visible { outline: 2px solid #274d9a; outline-offset: 3px; }
+.hero-wheel-icon {
+    flex: 0 0 32px;
+    height: 32px;
+    border: 2px solid #284d86;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #284d86 0 15%, transparent 17%),
+        repeating-conic-gradient(#355c9b 0deg 45deg, #adc9f2 45deg 90deg);
+}
+.hero-wheel-copy { display: grid; gap: 2px; min-width: 0; line-height: 1.3; }
+.hero-wheel-copy strong { font-size: .95rem; }
+.hero-wheel-copy small { color: #3d5273; font-size: .8rem; }
+.hero-wheel-arrow { margin-inline-start: auto; font-size: 1.15rem; }
+@media (max-width: 560px) {
+    .hero-wheel-link { display: flex; width: 100%; }
+}
 
 /* terminal — dark ink card on paper */
 .term{
