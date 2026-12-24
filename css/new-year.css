@@ -72,37 +72,3 @@
 @media (prefers-reduced-motion: reduce) {
     .new-year-snow { display: none; }
 }
-
-.new-year-drift {
-    position: relative;
-    grid-column: 1 / -1;
-    width: 100%;
-    min-height: 48px;
-    padding: 8px 14px 15px;
-    overflow: hidden;
-    border: 1px solid #97b5db;
-    border-radius: 12px;
-    background: linear-gradient(110deg, #c0d8f3, #e1eeff);
-    color: #173a72;
-    font: 700 .83rem/1.35 system-ui, sans-serif;
-    text-align: center;
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-}
-.new-year-drift > span:first-child { position: relative; z-index: 1; pointer-events: none; }
-.new-year-drift:focus-visible { outline: 2px solid #294f9d; outline-offset: 3px; }
-.new-year-pile {
-    position: absolute;
-    inset: auto 0 0;
-    display: flex;
-    align-items: flex-end;
-    pointer-events: none;
-}
-.new-year-pile span {
-    flex: 1;
-    min-width: 0;
-    border-radius: 55% 65% 0 0;
-    background: linear-gradient(#fff, #dceeff);
-    transition: height .16s ease;
-}
