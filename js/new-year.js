@@ -5,7 +5,7 @@
     if (now < start || now >= end) return;
 
     document.body.classList.add('new-year');
-    const hero = document.querySelector('.hero-grid, .student-hero--dashboard, .student-hero--login');
+    const hero = document.querySelector('.student-hero--dashboard, .student-hero--login');
     if (hero) {
         const scene = document.createElement('div');
         scene.className = 'new-year-scene';
