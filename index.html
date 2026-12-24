@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="css/tap-cards.css?v=3">
     <link rel="stylesheet" href="css/math-exams.css?v=3">
     <link rel="stylesheet" href="css/home-sections.css?v=7">
+    <link rel="stylesheet" href="css/teacher-lessons.css?v=1">
+    <script src="js/teacher-lessons.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">К основному содержанию</a>
@@ -355,6 +357,46 @@
     <!-- ===================================================================
          CONTACT
          =================================================================== -->
+    <section id="teacher-lessons" class="teacher-lessons section-line" aria-labelledby="teacher-lessons-title">
+        <div class="wrap">
+            <h2 id="teacher-lessons-title">Готовые уроки для преподавателей</h2>
+            <article class="lesson-shop-card" aria-labelledby="missing-avatar-title">
+                <div class="lesson-shop-description">
+                    <p class="lesson-shop-level">Английский · A2 · Подростки</p>
+                    <h3 id="missing-avatar-title" lang="en">The Missing Avatar</h3>
+                    <p>После обновления игры у Мии пропал аватар. Ученик выясняет, что произошло, задаёт вопросы в Past Simple и рассказывает, как героиня пыталась решить проблему.</p>
+                    <ul>
+                        <li>Past Simple в вопросах, ответах и рассказе о событиях</li>
+                        <li>Лексика об играх и фразовые глаголы</li>
+                        <li>Диалог по ролям «Игрок и разработчик»</li>
+                    </ul>
+                    <div class="lesson-shop-actions" aria-label="Купить урок The Missing Avatar">
+                        <a href="https://max.ru/u/f9LHodD0cOJaWsCiZfXag3m97mPe6tvRx0w0ltlrzeBRG0vASLajfJpTrxI" target="_blank" rel="noopener noreferrer">Купить через MAX</a>
+                        <a href="https://t.me/bulbafromrus?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D1%83%D0%BF%D0%B8%D1%82%D1%8C%20%D1%83%D1%80%D0%BE%D0%BA%20The%20Missing%20Avatar" target="_blank" rel="noopener noreferrer">Купить через Telegram</a>
+                    </div>
+                </div>
+                <details class="lesson-shop-demo" id="missing-avatar-demo">
+                    <summary>Открыть бесплатное демо</summary>
+                    <div class="lesson-shop-demo-body">
+                        <p lang="en">Yesterday, Mia installed an update. Then she opened her profile. Her avatar was gone.</p>
+                        <form id="avatar-demo-quiz">
+                            <label for="avatar-demo-answer" lang="en">Did Mia <span aria-hidden="true">___</span> her profile after the update?</label>
+                            <select id="avatar-demo-answer" required lang="en">
+                                <option value="">Choose a verb</option>
+                                <option value="open">open</option>
+                                <option value="opened">opened</option>
+                                <option value="opens">opens</option>
+                            </select>
+                            <button type="submit">Проверить ответ</button>
+                            <p id="avatar-demo-feedback" role="status"></p>
+                        </form>
+                        <p><strong>Попробуйте устно.</strong> <span lang="en">What did Mia do after the update? Tell the story in two sentences.</span></p>
+                    </div>
+                </details>
+            </article>
+        </div>
+    </section>
+
     <section id="contact" aria-labelledby="contact-title">
         <div class="wrap">
             <div class="contact-wrap reveal">
@@ -413,6 +455,7 @@
 <footer>
     <div class="wrap footer-inner">
         <span id="footerName"></span>
+        <a href="#teacher-lessons">Готовые уроки для преподавателей</a>
         <a href="student.php">Войти как ученик</a> · <a href="admin.php">Вход преподавателя</a><span class="footer-code"></span>
     </div>
 </footer>
