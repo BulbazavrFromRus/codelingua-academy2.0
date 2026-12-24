@@ -19,6 +19,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         header('Location: student.php', true, 303);
         exit;
+    } elseif (($_POST['action'] ?? '') === 'request_free_lesson') {
+        try {
+            $id = (string)($_SESSION['pupil'] ?? '');
+            $version = (string)($_SESSION['pupil_version'] ?? '');
+            edit_pupils(static function (array &$pupils) use ($id, $version): void {
+                $pupil = $pupils[$id] ?? null;
+                if (!$pupil || $pupil['blocked'] || !hash_equals($pupil['version'], $version)) {
+                    throw new RuntimeException('Войдите в кабинет и повторите действие.');
+                }
+                if (pending_free_lesson($pupil) !== null) {
+                    throw new RuntimeException('Заявка уже ждёт подтверждения.');
+                }
+                if (pupil_points_balance($pupil) < FREE_LESSON_POINTS) {
+                    throw new RuntimeException('Пока не хватает баллов на бесплатное занятие.');
+                }
+                $pupils[$id]['free_lesson_requests'][bin2hex(random_bytes(16))] = [
+                    'status' => 'pending', 'points' => FREE_LESSON_POINTS,
+                ];
+            });
+            header('Location: student.php#lesson-reward', true, 303);
+            exit;
+        } catch (RuntimeException $exception) {
+            $error = $exception->getMessage();
+        }
     } elseif (($_POST['action'] ?? '') === 'submit_homework') {
         $homeworkErrorId = (string)($_POST['assignment_id'] ?? '');
         $homeworkDraft = trim((string)($_POST['answer'] ?? ''));
@@ -251,6 +275,32 @@ function show_materials(array $materials): void { ?>
                     <?php endif; ?>
                 </section>
             </div>
+            <?php
+            $balance = pupil_points_balance($pupil);
+            $requests = $pupil['free_lesson_requests'] ?? [];
+            $lastRequest = end($requests);
+            ?>
+            <section class="student-dashboard-panel" id="lesson-reward">
+                <h2>Баллы до бесплатного занятия</h2>
+                <p><strong><?= $balance ?> из <?= FREE_LESSON_POINTS ?> баллов</strong></p>
+                <progress value="<?= min($balance, FREE_LESSON_POINTS) ?>" max="<?= FREE_LESSON_POINTS ?>" aria-label="Прогресс до бесплатного занятия"></progress>
+                <p>+<?= HOMEWORK_POINTS ?> баллов за домашку, сданную вовремя и принятую преподавателем.</p>
+                <?php if (pending_free_lesson($pupil) !== null): ?>
+                    <p role="status">Заявка на бесплатное занятие ждёт подтверждения. Баллы пока на твоём счёте.</p>
+                <?php else: ?>
+                    <?php if (($lastRequest['status'] ?? '') === 'confirmed'): ?>
+                        <p role="status">Заявка подтверждена. Договорись с преподавателем о времени занятия.</p>
+                    <?php elseif (($lastRequest['status'] ?? '') === 'declined'): ?>
+                        <p role="status">Преподаватель отклонил заявку. Баллы остались на твоём счёте.</p>
+                    <?php endif; ?>
+                    <?php if ($balance >= FREE_LESSON_POINTS): ?>
+                        <form method="post" action="student.php#lesson-reward">
+                            <input type="hidden" name="csrf" value="<?=pe($csrf)?>">
+                            <button class="student-button student-button--mint" type="submit" name="action" value="request_free_lesson">Получить бесплатное занятие</button>
+                        </form>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </section>
             <?php
             $progress = $pupil['learning_progress'] ?? [];
             $masteredCount = count($progress['mastered'] ?? []);

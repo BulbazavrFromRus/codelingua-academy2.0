@@ -248,6 +248,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $pupils[$selectedId]['homework'][$assignmentId]['submission'] = $submission;
                 remember_homework_review($pupils[$selectedId], $assignmentId, time());
+                if ($decision === 'accepted') {
+                    award_homework_points($pupils[$selectedId], $assignmentId);
+                }
+            });
+        } elseif ($action === 'decide_free_lesson') {
+            $requestId = (string)($_POST['request_id'] ?? '');
+            $decision = (string)($_POST['decision'] ?? '');
+            if (!in_array($decision, ['confirmed', 'declined'], true)) {
+                throw new RuntimeException('Выберите решение по заявке.');
+            }
+            edit_pupils(static function (array &$pupils) use ($selectedId, $requestId, $decision): void {
+                $pupil = $pupils[$selectedId] ?? [];
+                $request = $pupil['free_lesson_requests'][$requestId] ?? [];
+                if (($request['status'] ?? '') !== 'pending') {
+                    throw new RuntimeException('Заявка уже обработана или больше недоступна.');
+                }
+                if ($decision === 'confirmed' && pupil_points_balance($pupil) < $request['points']) {
+                    throw new RuntimeException('У ученика недостаточно баллов.');
+                }
+                $pupils[$selectedId]['free_lesson_requests'][$requestId]['status'] = $decision;
             });
         } elseif (in_array($action, ['homework_add', 'homework_edit', 'homework_remove'], true)) {
             $assignmentId = pupil_field('assignment_id', 32);
@@ -333,7 +353,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? ($decision === 'accepted' ? 'Работа принята.' : 'Работа возвращена на доработку.')
             : 'Изменения сохранены.';
         $location = 'students-admin.php?pupil='.rawurlencode($selectedId);
-        if ($action === 'meeting_url') {
+        if ($action === 'decide_free_lesson') {
+            $location .= '#free-lesson';
+        } elseif ($action === 'meeting_url') {
             $_SESSION['pupil_admin_notice'] = 'Ближайший урок сохранён.';
             $location .= '#meeting';
         } elseif ($action === 'pupil_name') {
@@ -494,6 +516,9 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
                     <h2><?=pe($pupil['name'])?></h2>
                     <p><?=pe($pupil['login'])?> · <?= $pupil['blocked'] ? 'Доступ заблокирован' : 'Доступ открыт' ?></p>
                     <a href="students-admin.php?pupil=<?=pe(rawurlencode($id))?>">Открыть кабинет ученика →</a>
+                    <?php if (pending_free_lesson($pupil) !== null): ?>
+                        <p><a href="students-admin.php?pupil=<?=pe(rawurlencode($id))?>#free-lesson">Заявка на бесплатное занятие →</a></p>
+                    <?php endif; ?>
                 </section>
             <?php endforeach; ?>
         </div>
@@ -518,6 +543,22 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
                 <button>Сохранить имя и фамилию</button>
             </form>
         </details>
+
+        <section class="panel" id="free-lesson">
+            <h2>Баллы и бесплатное занятие</h2>
+            <p>Баланс ученика — <?= pupil_points_balance($selected) ?> баллов.</p>
+            <?php if (($requestId = pending_free_lesson($selected)) !== null): ?>
+                <p>Заявка на бесплатное занятие ждёт решения. При подтверждении спишется <?= $selected['free_lesson_requests'][$requestId]['points'] ?> баллов.</p>
+                <form method="post">
+                    <?php pupil_form('decide_free_lesson', $selectedId); ?>
+                    <input type="hidden" name="request_id" value="<?=pe($requestId)?>">
+                    <div class="teacher-actions">
+                        <button type="submit" name="decision" value="confirmed">Подтвердить заявку</button>
+                        <button type="submit" name="decision" value="declined" class="danger">Отклонить заявку</button>
+                    </div>
+                </form>
+            <?php endif; ?>
+        </section>
 
         <section class="panel" id="meeting">
             <h2>Ближайший урок</h2>
