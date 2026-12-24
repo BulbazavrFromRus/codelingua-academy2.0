@@ -409,6 +409,5 @@ function show_materials(array $materials): void { ?>
         <?php endif; ?>
     <?php endif; ?>
 </main>
-<footer class="legal-footer"><a href="privacy.html">Политика обработки персональных данных</a></footer>
 </body>
 </html>

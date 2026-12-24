@@ -724,6 +724,5 @@ function remove_material_form(string $pupilId, string $id, string $label): void 
         </section>
     <?php endif; ?>
 </main>
-<footer class="legal-footer"><a href="privacy.html">Политика обработки персональных данных</a></footer>
 </body>
 </html>
