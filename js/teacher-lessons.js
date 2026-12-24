@@ -12,3 +12,25 @@ avatarQuiz.addEventListener('submit', event => {
 avatarAnswer.addEventListener('change', () => {
     avatarFeedback.textContent = '';
 });
+
+const avatarVideo = document.getElementById('missing-avatar-video');
+if (avatarVideo && 'IntersectionObserver' in window) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = false;
+    const visibilityThreshold = 0.45;
+
+    new IntersectionObserver(([entry]) => {
+        const visible = entry.isIntersecting && entry.intersectionRatio >= visibilityThreshold;
+        if (inView === visible) return;
+        inView = visible;
+
+        if (!visible) {
+            avatarVideo.pause();
+        } else if (!reducedMotion.matches && avatarVideo.paused) {
+            avatarVideo.muted = true;
+            avatarVideo.play().catch(() => {
+                // The native controls remain available if autoplay is blocked.
+            });
+        }
+    }, { threshold: visibilityThreshold }).observe(avatarVideo);
+}
