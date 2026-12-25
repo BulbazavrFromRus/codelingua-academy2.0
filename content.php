@@ -19,7 +19,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         exit;
     }
     try {
-        analytics_record($type, $key, $visitor);
+        $source = $_POST['source'] ?? 'unknown';
+        analytics_record($type, $key, $visitor,
+            $type === 'view' && is_string($source) && isset(ANALYTICS_SOURCES[$source]) ? $source : 'unknown');
         http_response_code(204);
     } catch (Throwable) {
         http_response_code(503);

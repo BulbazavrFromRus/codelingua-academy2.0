@@ -21,13 +21,31 @@
         visitor = '';
     }
 
-    function record(type, key) {
-        const data = new URLSearchParams({ type, key, visitor });
+    function visitSource() {
+        const campaign = new URLSearchParams(location.search).get('utm_source')?.trim().toLowerCase();
+        if (campaign === 'telegram' || campaign === 'tg') return 'telegram';
+        if (campaign) return 'other';
+        if (!document.referrer) return 'direct';
+
+        const referrer = new URL(document.referrer);
+        const host = referrer.hostname.toLowerCase();
+        if (host === location.hostname) return 'unknown';
+        if (['t.me', 'telegram.me', 'telegram.org', 'web.telegram.org', 'org.telegram.messenger'].includes(host)) {
+            return 'telegram';
+        }
+        if (/(^|\.)(google\.[a-z.]+|yandex\.(ru|com|by|kz|uz|com\.tr)|ya\.ru|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(host)) {
+            return 'search';
+        }
+        return 'other';
+    }
+
+    function record(type, key, source = 'unknown') {
+        const data = new URLSearchParams({ type, key, visitor, source });
         if (navigator.sendBeacon?.('content.php', data)) return;
         fetch('content.php', { method: 'POST', body: data, keepalive: true }).catch(() => {});
     }
 
-    record('view', page);
+    record('view', page, visitSource());
     function countContact(event) {
         const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
         if (!link || link.protocol !== 'https:') return;

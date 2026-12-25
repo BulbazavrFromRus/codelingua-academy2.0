@@ -8,6 +8,14 @@ const ANALYTICS_PAGES = [
     'interview' => 'Бесплатный материал',
 ];
 
+const ANALYTICS_SOURCES = [
+    'telegram' => 'Telegram',
+    'search' => 'Поиск',
+    'direct' => 'Прямой вход / без источника',
+    'other' => 'Другие сайты и кампании',
+    'unknown' => 'Источник не записан',
+];
+
 function analytics_today(): DateTimeImmutable {
     return new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow'));
 }
@@ -19,7 +27,7 @@ function analytics_read(string $path): array {
     return json_decode(file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
 }
 
-function analytics_record(string $type, string $key, string $visitor = ''): void {
+function analytics_record(string $type, string $key, string $visitor = '', string $source = 'unknown'): void {
     $directory = data_dir();
     $lock = fopen($directory.'/analytics.lock', 'c+');
     if (!$lock || !flock($lock, LOCK_EX)) {
@@ -39,8 +47,11 @@ function analytics_record(string $type, string $key, string $visitor = ''): void
             $day['students'][hash('sha256', $key)] = true;
         } else {
             if ($visitor !== '') {
-                if (count($day['visitors'] ?? []) < 10000) {
-                    $day['visitors'][$visitor] = true;
+                $previousSource = $day['visitors'][$visitor] ?? null;
+                if ($previousSource === null && count($day['visitors'] ?? []) < 10000) {
+                    $day['visitors'][$visitor] = $source;
+                } elseif (($previousSource === true || $previousSource === 'unknown') && $source !== 'unknown') {
+                    $day['visitors'][$visitor] = $source;
                 }
             }
             $field = $type === 'view' ? 'pages' : 'clicks';
@@ -61,6 +72,7 @@ function analytics_record(string $type, string $key, string $visitor = ''): void
 
 function analytics_report(): array {
     $days = analytics_read(data_dir().'/analytics.json');
+    ksort($days);
     $today = analytics_today();
     $result = [];
     foreach ([1 => 'Сегодня', 7 => '7 дней', 30 => '30 дней'] as $length => $label) {
@@ -70,7 +82,11 @@ function analytics_report(): array {
         $clicks = ['max' => 0, 'telegram' => 0];
         foreach ($days as $date => $day) {
             if ($date < $start || $date > $end) continue;
-            $visitors += $day['visitors'] ?? [];
+            foreach ($day['visitors'] ?? [] as $visitor => $source) {
+                if (!isset($visitors[$visitor]) || $visitors[$visitor] === 'unknown') {
+                    $visitors[$visitor] = is_string($source) && isset(ANALYTICS_SOURCES[$source]) ? $source : 'unknown';
+                }
+            }
             $students += $day['students'] ?? [];
             foreach ($day['pages'] ?? [] as $page => $count) {
                 if (isset(ANALYTICS_PAGES[$page])) $pages[$page] = ($pages[$page] ?? 0) + $count;
@@ -81,8 +97,12 @@ function analytics_report(): array {
             unset($count);
         }
         arsort($pages);
+        $sources = array_fill_keys(array_keys(ANALYTICS_SOURCES), 0);
+        foreach ($visitors as $source) {
+            $sources[$source]++;
+        }
         $result[] = ['label' => $label, 'visitors' => count($visitors), 'students' => count($students),
-            'pages' => $pages, 'clicks' => $clicks];
+            'pages' => $pages, 'clicks' => $clicks, 'sources' => $sources];
     }
     return $result;
 }

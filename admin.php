@@ -18,7 +18,7 @@ function show_analytics(): void {
     ?>
     <section aria-labelledby="analytics-title">
         <h2 id="analytics-title">Статистика сайта</h2>
-        <p>Периоды включают сегодня по московскому времени. Посетители считаются примерно по браузерам. Ученик учитывается один раз за период после успешного входа.</p>
+        <p>Периоды включают сегодня по московскому времени. Посетители считаются примерно по браузерам. Ученик учитывается один раз за период после успешного входа. Для каждого браузера показывается первый записанный источник за период.</p>
         <div class="grid">
             <?php foreach ($report as $period): ?>
                 <section>
@@ -28,6 +28,12 @@ function show_analytics(): void {
                         <li>Клики по MAX — <?= $period['clicks']['max'] ?></li>
                         <li>Клики по Telegram — <?= $period['clicks']['telegram'] ?></li>
                         <li>Ученики, вошедшие в кабинет — <?= $period['students'] ?></li>
+                    </ul>
+                    <h4>Источники посещений</h4>
+                    <ul>
+                        <?php foreach (ANALYTICS_SOURCES as $source => $label): ?>
+                            <li><?=e($label)?> — <?= $period['sources'][$source] ?></li>
+                        <?php endforeach; ?>
                     </ul>
                     <h4>Популярные страницы</h4>
                     <?php if ($period['pages']): ?>
