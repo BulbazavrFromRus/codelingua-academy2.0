@@ -151,7 +151,7 @@ function show_materials(array $materials): void { ?>
     <link rel="stylesheet" href="css/student.css?v=7">
     <link rel="stylesheet" href="css/new-year.css?v=4">
     <script src="js/new-year.js?v=5" defer></script>
-<script src="js/analytics.js?v=1" defer></script>
+<script src="js/analytics.js?v=2" defer></script>
 </head>
 <body class="student-page">
 <header class="student-header">
