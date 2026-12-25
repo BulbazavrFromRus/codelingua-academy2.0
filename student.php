@@ -79,6 +79,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($canAttempt) {
                 foreach (pupils() as $id => $pupil) {
                     if ($pupil['login'] === $login && !$pupil['blocked'] && password_verify($password, $pupil['hash'])) {
+                        try {
+                            require_once __DIR__.'/analytics.php';
+                            analytics_record('login', (string)$id);
+                        } catch (Throwable) {
+                            // Analytics must not block a valid pupil login.
+                        }
                         session_regenerate_id(true);
                         $_SESSION['pupil'] = $id;
                         $_SESSION['pupil_version'] = $pupil['version'];
@@ -145,6 +151,7 @@ function show_materials(array $materials): void { ?>
     <link rel="stylesheet" href="css/student.css?v=7">
     <link rel="stylesheet" href="css/new-year.css?v=4">
     <script src="js/new-year.js?v=5" defer></script>
+<script src="js/analytics.js?v=1" defer></script>
 </head>
 <body class="student-page">
 <header class="student-header">
